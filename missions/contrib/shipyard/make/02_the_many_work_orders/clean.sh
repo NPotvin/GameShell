@@ -10,15 +10,15 @@ _mission_clean() {
   rm -f -- \
     "$GSH_HOME/CombustionChamber.h" \
     "$GSH_HOME/CombustionChamber.cxx" \
-    "$GSH_HOME/main.cxx" \
     "$GSH_HOME/FuelTank.h" \
     "$GSH_HOME/FuelTank.cxx" \
-    "$GSH_HOME/main_tank.cxx" \
     "$GSH_HOME/Burner.h" \
     "$GSH_HOME/Burner.cxx" \
-    "$GSH_HOME/main_burner.cxx" \
     "$GSH_HOME/Propeller.cxx" \
     "$GSH_HOME/Makefile" \
+    "$GSH_HOME/CombustionChamber.o" \
+    "$GSH_HOME/FuelTank.o" \
+    "$GSH_HOME/Burner.o" \
     "$GSH_HOME/CombustionChamber" \
     "$GSH_HOME/FuelTank" \
     "$GSH_HOME/Burner" \
