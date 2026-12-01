@@ -1,0 +1,51 @@
+# Mission — Launch The Starship  (DESIGN NOTE — capstone, not coded, not indexed)
+
+**Region:** Final  ·  **Skill:** assemble the full system end-to-end
+
+## Status
+Capstone design note. Not implemented, not in the top-level index. Build after
+`cmake/06_the_launch_pad` (and ideally `cmake/07_the_shake_test`).
+
+## Objective
+A single mission that forces the student to assemble **everything** they learned
+into one working starship: the multi-directory CMake project (missions 03–04),
+the external guidance module (mission 05), the standard/build hygiene (mission
+02), the packaging (mission 06), and the tests (mission 07) — then "launch" it.
+
+## Story beat
+All subsystems are fabricated, welded, guided, packaged, and tested on the
+individual workstations. Now they come to the launch pad. The student wires the
+whole ship together, runs the full test suite, and clears for launch. If any
+piece is missing or mis-linked, the launch fails — no partial credit.
+
+## Learning outcomes
+- Reading and orchestrating a **multi-target, multi-directory** CMake project.
+- End-to-end: configure → build → test (`ctest`) → install → run.
+- Diagnosing a whole build that fails because one dependency is wrong.
+- The satisfaction of shipping something that works.
+
+## Deliverable
+- A complete starship build: subsystems linked, external module found,
+  installed, tested, and runnable.
+
+## Validation (check.sh / test.sh) — proposed
+- **Test 1:** any required subsystem/module/standard missing → build or test
+  fails → grader fails.
+- **Test 2:** full project configures, builds, and all registered tests pass via
+  `ctest` → grader passes.
+- **Test 3:** install places the finished starship; running it yields correct
+  output → grader passes.
+- `test.sh`: self-verify.
+
+## Implementation plan (proposed)
+- `static.sh`: seed a partially-assembled ship project that is **missing** the
+  wiring the student must add (e.g. a subsystem built but not linked, a test that
+  isn't registered, no install rule).
+- `check.sh`: configure → build → `ctest` → install → run; assert the whole chain.
+- `test.sh`: self-verify.
+
+## Open questions for Nick
+- How much is pre-seeded vs. student-built (the capstone should be genuinely
+  integrative, not a checklist).
+- Whether the capstone reuses the exact subsystems from missions 03–07 or stands
+  alone.

@@ -1,0 +1,215 @@
+# Shipyard — GameWorld rebuild plan
+
+A GameShell educational world that teaches **build automation**, told as a
+starship shipyard. Students start as apprentice fabricators hand-writing `make`
+files in the **Workshop**, move through the **Fabrication Rig** that bridges hand
+tools to a build generator, and end up in the **Fabrication Bay** writing real
+CMake build systems — then testing them and, finally, assembling and launching a
+complete starship.
+
+This file is the **plan**. It is not the code. Each mission below is a planning
+README describing what the student produces and how it will be graded. Once
+Nick reviews and adapts it, we rebuild the actual mission files — `goal.txt`,
+`init.sh`, `static.sh`, `check.sh`, `clean.sh`, `auto.sh`, `test.sh` — under
+each mission directory.
+
+---
+
+## The framing
+
+The shipyard is a starship manufacturing yard. The students have to build
+**their own ship** piece by piece. Each piece is a small C++ component with a
+`str()` method returning a string — the piece's representation in ASCII art. (e.g. `CombustionChamber.cxx`,
+`CombustionChamber.h`, and `main.cxx` in the first mission)
+
+Every mission is a station in the yard where the student learns the skill that
+station needs; the grade is earned by producing a working artifact, not by
+answering questions. The pieces the student build — the combustion chamber, the
+subsystems, the modules — are all wired together by the capstone into one ship.
+
+- **The Workshop** — hand tools. Writing `Makefile` rules by hand. The makefile
+  is "consumed" by the **fabricator**, the world's basic build tool (this is
+  `make`, in-world).
+- **The Fabrication Rig** — the bridge: why hand-written Makefiles stop scaling
+  and CMake is brought in.
+- **The Fabrication Bay** — the automated line. Writing CMake build systems:
+  projects, standards, sub-projects, linking, external dependencies, packaging.
+- **Testing & Launch** (design notes) — registering tests with CTest, then a
+  capstone that assembles everything and "launches" the starship.
+
+---
+
+## Regions and play order
+
+Play top-to-bottom. Each region is a self-contained skill arc.
+
+| # | Mission (directory)                              | Region     | Teaches                        | Tests in grader |
+|---|--------------------------------------------------|------------|--------------------------------|-----------------|
+| 1 | `make/01_the_work_order`                         | Workshop   | A single Makefile rule         | 2 |
+| 2 | `make/02_the_many_work_orders`                   | Workshop   | Multiple rules + inter-target deps | 3 |
+| 3 | `make/03_the_freshness_check`                    | Workshop   | Timestamps / incremental builds | 3 |
+| 4 | `make/04_the_scrapping_rule`                     | Workshop   | `.PHONY` + `clean`             | 3 |
+| 5 | `make/05_the_spec_sheet` (STRETCH)               | Workshop   | Variables + pattern rules      | 4 |
+| 6 | `transition/00_the_fabrication_rig`              | The Rig    | Why CMake; configure a build   | 3 |
+| 7 | `cmake/01_first_blueprint`                       | Fabrication Bay | Minimal `CMakeLists.txt`   | 3 |
+| 8 | `cmake/02_the_production_standard`               | Fabrication Bay | Compiler standards / conventions | 4 |
+| 9 | `cmake/03_the_subsystem_workshop`                | Fabrication Bay | `add_subdirectory()` sub-projects | 4 |
+| 10| `cmake/04_welding_the_subsystem`                 | Fabrication Bay | Linking subdirs / `target_link_libraries` | 4 |
+| 11| `cmake/05_the_external_guidance_module`          | Fabrication Bay | `find_package()` + external libs (Eigen) | 4 |
+| 12| `cmake/06_the_launch_pad`                        | Fabrication Bay | Packaging / install / advanced config | 4 |
+
+**Design notes (not yet coded, not indexed — build these last):**
+
+- `cmake/07_the_shake_test` — `enable_testing()` / `add_test()` / `ctest`.
+- `final/00_launch_the_starship` — capstone: assemble every subsystem, wire
+  tests in, build and "launch." Re-wires the `final/` region back into the
+  top-level index.
+
+---
+
+## The grading contract (how each mission is validated)
+
+A mission is just a directory under `missions/contrib/<world>/` holding a set of
+files. When we rebuild, each mission ships at least the following. **All `.sh`
+files are *sourced* by GameShell** (not executed), so a script can inspect
+aliases, change the working directory, or set variables — which is why the
+convention is to put the logic in a `_mission_*()` function with *parentheses*
+(so it runs in a subshell and leaves nothing behind).
+
+- **`check.sh`** — the **only required file.** Sourced when the player runs
+  `gsh check`. It must end with a command returning `0` on success and non-zero
+  on failure (with an explanatory message on failure). Convention:
+  `_mission_check() { ... } ; _mission_check`. This is the source of truth for
+  the grade. A failed check *resets* the mission.
+- **`goal.txt`** — **required.** A UTF-8 text file shown when the player runs
+  `gsh goal` (it is reflown to the terminal width). It explains the station's
+  goal pedagogically — this is where the "what a Makefile is" intro lives for
+  mission 01. For a randomized goal, use `goal.sh` instead (a script sourced on
+  `gsh goal`).
+- **`init.sh`** — seeds the mission's **dynamic** content and is sourced every
+  time the mission is (re-)started — **never** during global GameShell
+  initialisation (that's `static.sh`'s job). This is where the mission's
+  **C++ component sources** live (e.g. the CombustionChamber `.cxx`/`.h`, or the
+  Eigen-bearing guidance module): regenerated on each restart, which also means
+  students cannot share a single brute-forced solution — exactly what GameShell
+  uses `init.sh` for. Two consequences: because `static.sh` is sourced just
+  before it, `init.sh` may depend on the static structure already existing; and
+  **if `init.sh` returns a non-zero value the mission is cancelled**, so it is
+  the right place to assert dependencies (e.g. `make`/`cmake`/`ctest` are
+  present) and print a helpful error otherwise. Before rewriting, remove any
+  stale file first — and with extreme care: run `rm -f` **only on a path you
+  have just verified expands to exactly what you intend, and is non-empty** —
+  never on a bare or unexpanded variable (guard it or print it first). This is
+  the lesson from this morning's catastrophe, where an `rm -f` on an empty or
+  unexpected variable deleted the wrong path. Mission 01 also seeds its starting
+  scaffold here — the `Makefile` containing only the
+  `# TODO: write the fabricator commands here` comment — because that scaffold is
+  specific to the first mission and is regenerated whenever mission 01 (re-)starts.
+- **`static.sh`** — seeds the **static** parts: creates the mission's directory
+  in `$GSH_HOME` (the "place" the mission takes place in) and any fixed
+  boilerplate the student inherits before starting (e.g. a broken `CMakeLists.txt`
+  handed back for a later mission to fix). It is sourced at GameShell init
+  **and** on every (re-)start of its mission, so it must be idempotent:
+  `mkdir -p` for directories and a `if [ ! -f "$file" ]` guard for any file it
+  writes. Use absolute `$GSH_HOME` paths; `$MISSION_DIR` points at the mission's
+  own directory (useful for copying files in).
+- **`clean.sh`** — removes the parts no longer needed (the dynamic leftovers
+  that `init.sh` regenerates, once the mission is over). It is sourced after
+  `gsh check` (whether it passed or failed), on `gsh skip`, on `gsh goto N`, and
+  on exit. Before it runs, `GSH_LAST_ACTION` tells it which of those triggered it.
+- **`auto.sh`** — an **automation / test** script, sourced by the
+  `gsh auto` command. It should perform the steps that complete the mission and
+  then call `gsh check`. It is mainly useful to auto-verify a mission during
+  development (or when `gsh skip` is not enough); it is **not** included in
+  distribution archives by default.
+- **`test.sh`** — the **self-verifying grader**, sourced by `gsh test` (debug
+  mode only). It uses `gsh assert check true` / `gsh assert check false` to
+  assert, of its own `check.sh`, that the grader fails without a solution and
+  passes with one. A mission whose `test.sh` cannot prove this is not done. Also
+  not included in distribution archives.
+
+Grading in practice:
+
+```
+gsh check                 # grade the current mission (sources check.sh)
+gsh auto                  # if present: auto-complete the mission, then gsh check
+gsh test                  # if present: run the self-verifying test.sh (debug mode)
+```
+
+`gsh test` prints the number of successful tests and an exit code. A mission is
+**coded and validated** when its `test.sh` reports all tests passing with a
+solution present and (per its own assertion) failing without one.
+
+---
+
+## Current status
+
+- **Design READMEs written:** all 13 missions + 4 regions + world README.
+- **Coded & validated:** 0 (scripts not yet rebuilt — pending this plan's approval).
+- **Design notes pending:** `cmake/07_the_shake_test` and
+  `final/00_launch_the_starship`. The whole `final/` region is currently
+  un-indexed from the top-level index.
+
+## Known lessons (don't repeat the mistakes)
+
+1. **Stale World seed.** `init.sh` is re-sourced on every (re-)start, but a
+   "seed only if absent" guard (a `static.sh` idiom) will refuse to overwrite a
+   stale file — so when a later mission's source leaked into an earlier mission's
+   region, the earlier mission kept building the wrong component and failed to
+   compile. Fixes: (a) in `init.sh`, `rm -f` any regenerated file *before*
+   writing it — GameShell's own guidance to avoid stale or duplicated versions
+   (and, per this morning's catastrophe, only `rm -f` a path you've verified
+   expands to exactly the intended, non-empty target — never a bare variable);
+   (b) seed each mission into an isolated region path; (c) each `test.sh` writes
+   its own correct seed before checking (self-contained grader).
+2. **Environment holes masquerading as content bugs.** The whole cmake arc once
+   failed at `cmake configure` — not because the content was wrong, but because
+   `cmake`/`ctest` were not installed. Always verify the toolchain before
+   blaming mission content. `init.sh` is the right place to assert this (a
+   non-zero return cancels the mission with a helpful message).
+3. **Shell portability.** GameShell sources call `readlink -f`; on systems where
+   `/bin/sh` is `dash` that breaks. Provide a `readlink -f` shim (or call
+   `readlink` carefully) and don't rely on bash-only syntax in scripts that run
+   under `sh`.
+
+---
+
+## How this world is edited
+
+This world lives and is edited in place under the GameShell mission path — there
+is no separate staging tree. Everything below is authored directly at
+`missions/contrib/shipyard/`:
+
+```
+missions/contrib/shipyard/
+├── README.md                    # this world plan (framing, play order, contract)
+├── make/                        # Workshop region (hand-written Makefiles)
+│   ├── README.md                # region plan
+│   └── 01_the_work_order/       # mission = a directory of the graded scripts
+│       ├── goal.txt
+│       ├── init.sh
+│       ├── static.sh
+│       ├── check.sh
+│       ├── clean.sh
+│       ├── auto.sh            # (dev) auto-solve
+│       └── test.sh            # (dev) self-verifying grader
+├── transition/                  # the bridge region (why CMake)
+├── cmake/                       # Fabrication Bay region (real CMake builds)
+└── final/                       # Testing & Launch (design notes: ctest, capstone)
+```
+
+**Editing loop.** To change a mission, edit the files in that mission's
+directory and re-run the engine against it:
+
+```
+gsh goto make/01_the_work_order    # land in the mission
+gsh test                           # run its test.sh (self-verifying grader, debug mode)
+```
+
+`gsh test` must pass with a solution and fail without one — that's the "done"
+gate. For a quick end-to-end check of the whole world in play order, iterate
+`gsh goto` through each mission and run `gsh check`.
+
+Because GameShell re-sources `static.sh`/`init.sh` on every (re-)start, changes
+to those scripts take effect on the next `gsh goto` / `gsh reset` — no copy step,
+no staging directory to drift out of sync.

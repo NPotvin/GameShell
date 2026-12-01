@@ -1,0 +1,49 @@
+# Mission 03 — The Subsystem Workshop
+
+**Region:** Fabrication Bay  ·  **Skill:** `add_subdirectory()` sub-projects  ·  **Tests:** 4
+
+## Objective
+A single `CMakeLists.txt` per project is fine until the ship has distinct
+systems. The student decomposes the ship into a **subdirectory sub-project** — a
+self-contained target living in its own folder, built as part of the top build.
+
+## Story beat
+The ship is getting complex: a guidance system, a power core, a hull. Nobody wants
+one giant Makefile. So each system gets its own **workshop** (directory) with
+its own blueprint, and the main bay pulls them in.
+
+## Learning outcomes
+- `add_subdirectory(<dir>)` builds a nested CMake project as part of the parent.
+- Subdirectory targets are visible to the parent (namespacing convention).
+- Each sub-project owns its sources and its own target.
+- Directory-local vs global scope (`set(... CACHE)` / `target_*`).
+
+## Deliverable
+- The ship split into a main project + a subsystem subdirectory, wired with
+  `add_subdirectory()`.
+
+## Validation (check.sh / test.sh)
+- **Test 1:** no subdirectory / everything in one file → grader fails (the
+  subsystem must live in its own directory and be included via `add_subdirectory`).
+- **Test 2:** `add_subdirectory()` present, subsystem builds as its own target,
+  main project builds → grader passes.
+- **Test 3:** the subsystem target is a real, buildable target (e.g. library) →
+  grader passes.
+- **Test 4:** removing the subdirectory breaks the top build → grader fails
+  (proves the dependency is real, not coincidental).
+- `test.sh` asserts both directions.
+
+## Implementation plan
+- `static.sh`: seed a `guidance/` (or similar) subdirectory with its own source
+  + a tiny `CMakeLists.txt`, plus a top `CMakeLists.txt` that does **not** yet
+  call `add_subdirectory` (student adds it).
+- `check.sh`: configure + build; assert both targets exist.
+- `test.sh`: self-verify.
+- `clean.sh`: `rm -rf build` + restore seed.
+
+## Open questions for Nick
+- What the subsystem is (guidance? power core?) and whether it should be a
+  library (for mission 04 to link) — leaning: a static library, so 04 has
+  something to `target_link_libraries`.
+- Namespacing convention for the sub-target (e.g. `guidance::guidance` or
+  `guidance_guidance`).
