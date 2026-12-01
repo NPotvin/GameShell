@@ -31,16 +31,32 @@ target after a file that exists, Make thinks the work is already done.
   `all`, and a `clean` rule that reliably removes artifacts.
 
 ## Validation (check.sh / test.sh)
-- **Test 1:** a `.PHONY`-less Makefile (the mission-03 propeller build) with a
-  stale file named `clean` **and** a stale file named `all` — both dropped last,
-  so both are newer than the artifacts → `make clean` reports "nothing to do" /
-  does not remove, and `make all` likewise reports "nothing to be done" → grader
-  fails.
-- **Test 2:** `.PHONY: clean all` → `clean` removes the stale file even though a
-  file of that name exists, `all` runs as the aggregate entry point, and both
-  still work when nothing was built → grader passes.
-- **Test 3:** `clean` is idempotent / re-runnable → grader passes.
-- `test.sh` asserts both directions.
+The grade is behavioural: `check.sh` never reads the Makefile. It provokes the
+footguns the mission is about — the seed (and the grader itself) drops a stale
+file named `clean` and a stale file named `all`, each strictly newer than the
+artifacts, so the name clash is live no matter what the student did.
+
+- **Test 1 — the `clean` footgun (strict):** a fresh stale file named `clean`
+  sits on the bench. `make clean` must remove the propeller **and every object
+  file**. With `.PHONY: clean` the recipe runs and clears the floor; without it
+  make treats the existing `clean` file as the target, decides the target is
+  up-to-date, and runs nothing — the artifacts survive, and the grader fails.
+  (This is the real footgun: a rule that shares its name with a real file, and
+  has no prerequisites, is skipped the moment a file of that name exists.)
+- **Test 2 — `clean` is re-runnable:** `make clean` runs a second time and must
+  not error — robust with `rm -f`, and always running because it is `.PHONY`.
+- **Test 3 — `all` works as the aggregate entry point:** the floor is cleared
+  and a stray file named `all` is on the bench. `make all` must rebuild the whole
+  propeller from the sources, from scratch. `all` is declared `.PHONY` so it
+  always works as the entry point regardless of any real file named after it.
+- `test.sh` asserts both directions (fails without a solution, passes with one).
+
+> Note on `all`: an aggregation target `all: Propeller` has no prerequisites, so
+> make always runs it and a stray `all` file cannot stop a rebuild. The `all`
+> footgun therefore lives in *forgetting to declare `all` `.PHONY` at all* (a
+> stray file of that name then masquerading as the target). Test 3 verifies `all`
+> stays a usable entry point; the `.PHONY: clean all` declaration is what the
+> mission asks for, tested via the strict `clean` footgun in Test 1.
 
 ## Implementation plan
 - `static.sh`: creates the world directory only.

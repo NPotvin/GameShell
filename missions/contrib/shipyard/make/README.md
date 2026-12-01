@@ -39,5 +39,5 @@ self-verifying grader).
 | `01_the_work_order` | A single Makefile rule | **Coded & validated** — `test.sh` self-verifies; both directions exercised. |
 | `02_the_many_work_orders` | Multiple rules + inter-target deps (assembles the propeller) | **Coded & validated** — `test.sh` self-verifies; both directions exercised. |
 | `03_the_freshness_check` | Timestamps / incremental builds | **Coded & validated** — `test.sh` self-verifies; both directions exercised. |
-| `04_the_scrapping_rule` | `.PHONY` + `clean` | Design note only. |
+| `04_the_scrapping_rule` | `.PHONY` + `clean` | **Coded & validated** — `test.sh` self-verifies; both directions exercised through the real `gsh test` runtime. |
 | `05_the_spec_sheet` (STRETCH) | Variables + pattern rules | Design note only. |

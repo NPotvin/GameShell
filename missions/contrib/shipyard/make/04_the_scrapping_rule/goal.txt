@@ -1,0 +1,52 @@
+The Scrapping Rule
+==================
+
+The Workshop builds parts, and parts pile up. Before the yard can trust its own
+bench it has to keep it organized: one reliable "build everything" command so
+nobody has to remember it, and a `clean` that actually clears the floor instead
+of pretending to.
+
+On the bench is the base rocket from your previous orders -- the combustion
+chamber, the fuel tank and the burner, compiled to object files and linked into
+the propeller. It builds fine. Two files have also turned up on the bench named
+`clean` and `all`. They are not parts, and they are not build output -- they are
+a trap.
+
+Your task:
+
+    [1] Give the shop a `clean` rule that removes the build artifacts (the
+        propeller and every object file). It must work even when nothing was
+        ever built, so make it re-runnable.
+
+    [2] Declare `.PHONY: clean all`. Both `clean` and `all` are meta-targets --
+        they describe an action, not a file on disk. `all` is the aggregate
+        "build everything" entry point; `clean` is the floor-clearing rule.
+        Because neither is a real file, both must be listed in `.PHONY`.
+
+    [3] Understand the trap. A rule whose name matches a real file stops doing
+        what you asked: `make` thinks the work is already finished. That is why
+        the two files on your bench are named `clean` and `all` -- with no
+        `.PHONY`, `make clean` and `make all` would look at those files, decide
+        nothing needs doing, and your `clean` would silently clear nothing.
+
+Useful commands
+===============
+
+make all
+    Build everything the default target depends on (the propeller, and through
+    it every component).
+
+make clean
+    Remove the build artifacts. With `.PHONY: clean` this runs every time, even
+    if a file literally named `clean` is sitting on the bench.
+
+make
+    Build the first target listed in the Makefile.
+
+ls -l
+    List the parts and artifacts with their timestamps -- handy for seeing why a
+    stale file defeats a rule.
+
+stat -c %Y FILE
+    Print a file's last-change time. Compare two to see which is newer; make
+    rebuilds a target only when a prerequisite is newer than the target.

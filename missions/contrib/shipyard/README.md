@@ -156,11 +156,18 @@ solution present and (per its own assertion) failing without one.
   by `make` once the prerequisites are declared — the silent under-build (make
   rebuilding nothing when a source changes) being the footgun this mission is
   built around.
-- **Design notes / pending:** Missions 04–05 (`04_the_scrapping_rule`,
-  `05_the_spec_sheet`) and the whole Rig + CMake arcs remain design-only, not
-  coded. `cmake/07_the_shake_test` and `final/00_launch_the_starship` are design
-  notes, and the entire `final/` region is currently un-indexed from the
-  top-level index.
+- `04_the_scrapping_rule` teaches `.PHONY` targets and `clean`: the student
+  declares `.PHONY: clean all` and adds a re-runnable `clean` rule. The grade is
+  behavioural (check.sh never reads the Makefile) — it drops a stale file named
+  `clean` and asserts `make clean` still removes every artifact (the real
+  footgun: a rule that shares its name with an existing file is skipped unless it
+  is `.PHONY`), that `clean` is idempotent, and that `make all` rebuilds the
+  propeller from scratch as the aggregate entry point. Both directions are
+  exercised through the real `gsh test` runtime.
+- **Design notes / pending:** Mission 05 (`05_the_spec_sheet`) and the whole Rig
+  + CMake arcs remain design-only, not coded. `cmake/07_the_shake_test` and
+  `final/00_launch_the_starship` are design notes, and the entire `final/` region
+  is currently un-indexed from the top-level index.
 
 ## Known lessons (don't repeat the mistakes)
 
