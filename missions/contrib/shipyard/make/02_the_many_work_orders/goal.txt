@@ -1,0 +1,43 @@
+The Many Work Orders
+====================
+
+Your order on the shipyard floor has grown.
+
+On the bench is one forged part -- the combustion chamber from your first order --
+plus a new fuel tank and a new burner waiting to be made, and the code that
+assembles them. Each is its own rule in the Makefile. Right now the chamber is
+forged and the rest is a TODO list; nothing is assembled until you wire it up.
+
+A rule's *target* can itself list other *targets* as its prerequisites. When it
+does, ``make`` builds those targets first, in dependency order, before running
+the recipe. This is how the parts are tied together.
+
+Your task:
+
+    [1] Forge the fuel tank: write ``FuelTank.h`` and ``FuelTank.cxx`` (a
+        ``FuelTank`` class whose ``art()`` returns the tank's ASCII art, plus a
+        ``main()`` that prints it), then add a rule for it.
+
+    [2] Forge the burner: write ``Burner.h`` and ``Burner.cxx`` the same way,
+        then add a rule for it.
+
+    [3] Assemble the propeller: add a rule for the propeller and an ``all:``
+        target that builds the chamber, the tank, the burner, and the propeller
+        as one. The propeller (``Propeller.cxx``, already on the bench) forges
+        the base rocket by running the three parts and combining their ASCII art
+        into a single propeller picture.
+
+When you are done, ``make all`` really builds everything, and running the
+propeller shows all three parts joined into one base rocket.
+
+Useful commands
+===============
+
+make all
+    Build the ``all`` target and, through its dependencies, everything it lists.
+
+make <target>
+    Build only the named target.
+
+ls
+    List the parts and artifacts on the bench.

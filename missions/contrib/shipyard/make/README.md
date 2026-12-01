@@ -31,3 +31,13 @@ and its pre-edited `# TODO` `Makefile` scaffold, regenerated each restart),
 `static.sh` (static structure + any fixed boilerplate), `check.sh` (the grade),
 `clean.sh`, and — for development — `auto.sh` and `test.sh` (the
 self-verifying grader).
+
+## Status
+
+| Mission | Skill | State |
+|---------|-------|-------|
+| `01_the_work_order` | A single Makefile rule | **Coded & validated** — `test.sh` self-verifies; both directions exercised. |
+| `02_the_many_work_orders` | Multiple rules + inter-target deps (assembles the propeller) | **Coded & validated** — `test.sh` self-verifies; both directions exercised. |
+| `03_the_freshness_check` | Timestamps / incremental builds | Design note only. |
+| `04_the_scrapping_rule` | `.PHONY` + `clean` | Design note only. |
+| `05_the_spec_sheet` (STRETCH) | Variables + pattern rules | Design note only. |

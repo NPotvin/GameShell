@@ -1,0 +1,39 @@
+The Work Order
+==============
+
+Your first order on the shipyard floor.
+
+On the bench before you are the raw parts for the ship's combustion chamber:
+the header (CombustionChamber.h), its implementation (CombustionChamber.cxx),
+and the small program that prints the piece (main.cxx).
+
+The fabricator is a tool called ``make``. It reads an instruction sheet called
+a ``Makefile``. That sheet tells the fabricator, rule by rule, how to turn
+inputs into an output:
+
+    target: prerequisites
+        recipe
+
+The first line names what you want to build (the *target*) and what it needs
+(the *prerequisites*, separated by spaces). The next line, indented with a
+TAB, is the *recipe*: the command the fabricator runs to build the target.
+
+Your task:
+
+    Write a single rule in the Makefile so that running ``make`` builds the
+    ``CombustionChamber`` artifact from the parts on the bench.
+
+When you are done, the fabricator must produce an executable called ``CombustionChamber``
+that runs and prints the combustion chamber.
+
+Useful commands
+===============
+
+make
+    Read the Makefile and build the first target listed in it.
+
+make <target>
+    Build only the named target.
+
+ls
+    List the parts on the bench.
