@@ -4,43 +4,73 @@
 
 ## Objective
 A shop that only builds is half a shop. The student adds **phony meta-targets**
-— most importantly `clean` — and learns why target names that clash with file
-names are dangerous.
+— `clean` to clear the floor and `all` as the aggregate entry point — and learns
+why a target whose name clashes with a real file silently stops working. This
+mission is not about building a new part of the ship; it is about **keeping the
+workshop organized** — a canonical "build everything" target and a reliable way to
+clear the scrap without a new component.
 
 ## Story beat
-Production leaves scrap everywhere. Before the yard can move to the next order,
-someone has to clear the floor. But the floor-clearing rule has a trap: if you
-name a target after a file that exists, Make thinks the work is already done.
+The Workshop builds parts, and parts pile up. Before the yard can trust its own
+bench, it has to keep it organized: one reliable "build everything" target so nobody
+has to remember the right command, and a `clean` that actually clears the floor
+instead of pretending to. But the floor-clearing rule has a trap: if you name a
+target after a file that exists, Make thinks the work is already done.
 
 ## Learning outcomes
-- `.PHONY: clean all` declares targets that are never real files.
+- `.PHONY: clean all` declares targets that are **never real files** — both
+  `clean` and `all` are meta-targets, so both must be listed.
 - `clean` removes build artifacts and must work even when nothing was built.
+- `all` is the default, aggregate entry point: it is a meta-target too, never a
+  file on disk, and belongs in `.PHONY` alongside `clean`.
 - A rule named `app` silently breaks if a file called `app` exists.
 - Order of operations: clean must be robust and re-runnable.
 
 ## Deliverable
-- A `Makefile` with a correct `.PHONY` declaration and a `clean` rule that
-  reliably removes artifacts.
+- A `Makefile` with a correct `.PHONY` declaration covering **both** `clean` and
+  `all`, and a `clean` rule that reliably removes artifacts.
 
 ## Validation (check.sh / test.sh)
-- **Test 1:** `clean` without `.PHONY` and with a stale file of the same name →
-  `make clean` reports "nothing to do" / does not remove → grader fails.
-- **Test 2:** `.PHONY` + `clean` → artifacts removed even when target "exists"
-  and when nothing was built → grader passes.
+- **Test 1:** a `.PHONY`-less Makefile (the mission-03 propeller build) with a
+  stale file named `clean` **and** a stale file named `all` — both dropped last,
+  so both are newer than the artifacts → `make clean` reports "nothing to do" /
+  does not remove, and `make all` likewise reports "nothing to be done" → grader
+  fails.
+- **Test 2:** `.PHONY: clean all` → `clean` removes the stale file even though a
+  file of that name exists, `all` runs as the aggregate entry point, and both
+  still work when nothing was built → grader passes.
 - **Test 3:** `clean` is idempotent / re-runnable → grader passes.
 - `test.sh` asserts both directions.
 
 ## Implementation plan
-- `static.sh`: seed sources + a `Makefile` that defines a `clean` rule **without**
-  `.PHONY`, and drop a file named after a target into the region so the bug is
-  live.
-- `check.sh`: create a same-named file, run `make clean`, assert it is removed.
+- `static.sh`: creates the world directory only.
+- `init.sh`: regenerates the bench on every (re-)start. Reuses the mission-03
+  propeller build as the seeded `Makefile` (so `all: Propeller`, with `Propeller`
+  linking the same components) but **without** `.PHONY`, then drops two stale
+  files after the baseline `make all` — so they are strictly newer than the
+  artifacts and the footgun is guaranteed live: a file named `clean`, and a file
+  named `all` that is deliberately a long, self-deprecating text essay (~1000
+  words on its own uselessness), so any student who opens it knows immediately it
+  belongs in the scrap heap.
+- `check.sh`: create same-named files, run `make clean` (and `make all`), assert
+  the recipes still run — i.e. the student has declared `.PHONY: clean all`.
 - `test.sh`: self-verify.
 - `clean.sh`: restore pristine seed.
 - `auto.sh`: development aid — auto-completes the mission by writing the
   worked reference `Makefile`, builds, and grades via `gsh check`. Not part
   of the student play path; not shipped in the distribution archives.
 
-## Open questions for Nick
-- Whether to also cover `all` as a phony meta-target or keep focus on `clean`.
-- The exact "trap" file name to seed.
+## Decided (resolve before coding)
+- **Both `clean` and `all` are phony meta-targets.** The student declares
+  `.PHONY: clean all`. `clean` is the story hero (clearing the floor); `all` is
+  taught the same way — it is never a real file, so it belongs in `.PHONY` too.
+  goal.txt documents `all` as a meta-target explicitly.
+- **`all` reuses the mission-03 propeller** (`all: Propeller`), not a new part.
+  Mission 04 is about workshop organization, so the build graph is carried over and
+  the only change the student makes is declaring `.PHONY: clean all`.
+- **The trap files are named after the targets.** The seed drops a stale `clean`
+  file and a stale `all` file — each matching its target — so the collision
+  footgun is live for both. The `all` file is not a build artifact: it is a long,
+  self-deprecating text essay (~1000 words on its own uselessness), so a student
+  who opens it immediately knows it belongs in the scrap heap. No clever filename;
+  the collision with the target name is the whole point.
