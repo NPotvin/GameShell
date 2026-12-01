@@ -1,0 +1,45 @@
+The Freshness Check
+===================
+
+The shipyard has been re-forging every housing on every order -- even the ones
+that never changed -- burning heat on parts that were already good. Your job is
+to make the shop *check freshness* before it works: `make` rebuilds only what is
+out of date, and it decides that by comparing file **timestamps**. Declaring
+what each target depends on -- its *prerequisites* -- is exactly what lets make
+be lazy. Without them make has no idea when something changed.
+
+On the bench is the base rocket from your previous order: the combustion chamber,
+the fuel tank, and the burner, each compiled to an object file and linked into
+the propeller. The ``Makefile`` on the bench builds it -- but one rule is broken.
+The ``CombustionChamber.o`` rule declares **no** prerequisites, so its header
+and source are not tracked. That is the whole point of this order.
+
+Your task:
+
+    [1] Fix the one broken rule. Add the real inputs to the
+        ``CombustionChamber.o`` rule -- ``CombustionChamber.cxx`` and
+        ``CombustionChamber.h`` -- so that ``make`` can tell when the combustion
+        chamber's source changes.
+
+    [2] Prove it. Run ``make all`` twice: the second run must do nothing, because
+        everything is now up to date. Then swap in an updated part and watch only
+        that part -- and the propeller that depends on it -- rebuild, while the
+        other components are left untouched.
+
+Useful commands
+===============
+
+make all
+    Build the propeller (and, through its dependencies, every component).
+
+make
+    Build the first target listed in the Makefile.
+
+make <target>
+    Build only the named target.
+
+stat -c %Y FILE
+    Print a file's last-change time (its mtime). Compare two to see which is newer.
+
+ls -l
+    List the parts and artifacts with their timestamps.

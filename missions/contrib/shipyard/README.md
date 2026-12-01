@@ -145,17 +145,22 @@ solution present and (per its own assertion) failing without one.
 ## Current status
 
 - **Design READMEs written:** all 13 missions + 4 regions + world README.
-- **Coded & validated:** Mission 01 (`make/01_the_work_order`) and Mission 02
-  (`make/02_the_many_work_orders`) — the first two stations of the Workshop
-  region. Each mission's `test.sh` self-verifies (it asserts the grade fails
-  without a solution and passes with one), and both directions have been
-  exercised against a harness that mirrors how `gsh` boots a mission (sources
-  every `static.sh` in play order, seeds via `init.sh`, then grades).
-- **Design notes / pending:** Missions 03–05 (`03_the_freshness_check`,
-  `04_the_scrapping_rule`, `05_the_spec_sheet`) and the whole Rig + CMake arcs
-  remain design-only, not coded. `cmake/07_the_shake_test` and
-  `final/00_launch_the_starship` are design notes, and the entire `final/`
-  region is currently un-indexed from the top-level index.
+- **Coded & validated:** Missions 01–03 of the Workshop region —
+  `01_the_work_order`, `02_the_many_work_orders`, and `03_the_freshness_check`.
+  Each mission's `test.sh` self-verifies (it asserts the grade fails without a
+  solution and passes with one), and both directions have been exercised
+  through the real `gsh test` runtime. Mission 03 grades incremental,
+  timestamp-driven builds: it forces freshness ordering explicitly (a `sleep`
+  plus `touch` / `cp`) rather than leaning on sub-second filesystem resolution,
+  and its grade-defining test checks that a source change is actually picked up
+  by `make` once the prerequisites are declared — the silent under-build (make
+  rebuilding nothing when a source changes) being the footgun this mission is
+  built around.
+- **Design notes / pending:** Missions 04–05 (`04_the_scrapping_rule`,
+  `05_the_spec_sheet`) and the whole Rig + CMake arcs remain design-only, not
+  coded. `cmake/07_the_shake_test` and `final/00_launch_the_starship` are design
+  notes, and the entire `final/` region is currently un-indexed from the
+  top-level index.
 
 ## Known lessons (don't repeat the mistakes)
 

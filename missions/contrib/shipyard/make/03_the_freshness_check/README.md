@@ -4,52 +4,57 @@
 
 ## Objective
 
-Building everything on every run is wasteful. Make's core superpower is that it
-rebuilds **only** what is out of date, deciding that by comparing file
-**timestamps**. This mission is about *feeling* that laziness, not about writing
-rules from scratch: the student is handed a Makefile with a single broken
-freshness relationship, fixes it, and then watches `make` rebuild just the branch
-of the dependency graph that changed while the rest of the ship is left untouched.
+Building everything on every run is wasteful — but the *silent* failure is worse.
+Make's core superpower is that it rebuilds **only** what is out of date, deciding
+that by comparing file **timestamps**. This mission is about *feeling* that
+laziness, and about the one thing it depends on: **prerequisites**. The student is
+handed a Makefile with a single broken freshness relationship, fixes it, and then
+watches `make` rebuild just the branch of the dependency graph that changed while
+the rest of the ship is left untouched.
 
-The mission is about **correct prerequisites**. Prerequisites are what make
-laziness depends on — without them, `make` cannot know what is up to date, and it
-rebuilds everything (or nothing).
+The mission is about **correct prerequisites**. Prerequisites are what make's
+laziness depends on. A target with no prerequisites has no freshness information:
+make never considers it stale, so when its inputs change it is silently rebuilt
+*never* — the object is left stale and the program keeps running with old code.
+That silent under-build is the footgun this mission is built around.
 
 ## Story beat
 
 The yard has been re-forging every housing on every order, even the ones that
-never changed — burning heat on parts that were already good. Time to make the
-shop *check freshness* before it works.
+never changed — burning heat on parts that were already good. But the deeper problem
+is subtler: because one component's rule declares no inputs, `make` cannot tell when
+that component changes, so a fix to it is quietly ignored and the rocket is shipped
+with a stale part. Time to make the shop *check freshness* before it works.
 
-To prove it, a new burner design arrives on the bench: an updated
-`Burner.cxx` whose flame now prints bigger. The student swaps the old burner for
-the new one — **source only**, the `Burner.h` header is left untouched — and runs
-`make all`. With correct prerequisites, `make` rebuilds
-exactly **two** things — the changed burner's object file and the propeller that
-links it — and leaves the combustion chamber and fuel tank alone. Then the
-propeller re-renders with the new flame, so the student *sees* that the rebuild
-did something real.
+To prove it, a new burner design arrives on the bench: an updated `Burner.cxx` whose
+flame now prints bigger. The student swaps the old burner for the new one —
+**source only**, the `Burner.h` header is left untouched — and runs `make all`. With
+correct prerequisites, `make` rebuilds exactly **two** things — the changed burner's
+object file and the propeller that links it — and leaves the combustion chamber and
+fuel tank alone. Then the propeller re-renders with the new flame, so the student
+*sees* that the rebuild did something real.
 
 ## Learning outcomes
 
 - A target is rebuilt only when a prerequisite is **strictly newer** than it (or
   missing). Equal timestamps mean "up to date".
 - Declaring the correct prerequisites is what makes incremental builds possible.
-  A target with **no** prerequisites has no freshness information, so it always
-  runs — the classic footgun.
+  A target with **no** prerequisites has no freshness information, so make never
+  rebuilds it when its inputs change — it silently goes stale, and nobody notices.
 - Running `make` twice proves the point: the first run does the work, the second
   is a no-op because everything is now fresh.
-- A change deep in the graph (one component) forces only that component and its
-  dependents to rebuild — nothing else.
+- A change to one component forces only that component and its dependents to
+  rebuild — nothing else in the ship is disturbed.
 
 ## Deliverable
 
 - **Fix the one broken prerequisite.** The seeded Makefile is the mission-02
   propeller build, but one rule is missing its real inputs — the `CombustionChamber`
-  compile rule declares no prerequisites, so `CombustionChamber.o` rebuilds on
-  *every* `make`, even when the source never changed. Add the correct
-  prerequisites (`CombustionChamber.o: CombustionChamber.cxx CombustionChamber.h`)
-  so `make` can be lazy again.
+  compile rule declares no prerequisites, so `make` cannot tell when its source
+  changes and will leave `CombustionChamber.o` (and therefore the propeller) stale
+  after any source edit. Add the correct prerequisites
+  (`CombustionChamber.o: CombustionChamber.cxx CombustionChamber.h`) so `make` can
+  be lazy again.
 - **The swap experiment.** With the Makefile fixed, swap in the updated burner:
   copy the new source over the old (`cp Burner_new.cxx Burner.cxx` — **not** `mv`,
   which preserves the old timestamp and would fool the freshness check), then run
@@ -58,41 +63,52 @@ did something real.
   `make all` a second time must report `nothing to be done`.
 - **The visible payoff.** The new burner prints a bigger flame, so after `make all`
   `./Propeller` renders the updated flame. If make rebuilt the right things, the
-  picture changed; if it rebuilt everything or nothing, it did not.
+  picture changed; if it missed the rebuild (the broken rule) it did not.
 
 ## Validation (check.sh / test.sh)
 
-- **Test 1 — the break is wasteful.** Against the seeded Makefile, running `make`
-  twice rebuilds the prerequisite-less target both times (the combustion chamber
-  object, and therefore the propeller) even though nothing changed. A correct,
-  lazy build does not. Grader fails until the student adds the prerequisites.
-- **Test 2 — laziness works.** After the fix, `make all` is a no-op when nothing
-  changed; swapping in the updated burner rebuilds *only* `Burner.o` and
-  `Propeller` (the other two object files keep their original timestamps); the
-  second `make all` is again a no-op. Grader passes.
-- **Test 3 — a missing artifact always rebuilds.** Deleting one object (or the
-  propeller) forces that target and its dependents to rebuild regardless of
-  timestamps. Grader passes.
-- `test.sh` asserts both directions (fails on the broken seed, passes once fixed).
+- **Test 1 — prerequisites are what laziness depends on.** Force the combustion
+  chamber's source to be newer than its object (the grader makes it strictly newer
+  with a `sleep` + `touch`). A correct rule rebuilds the chamber object and the
+  propeller that links it; the prerequisite-less rule rebuilds *neither* and the
+  propeller is left stale. The grader fails until the student declares the
+  prerequisites. (This is the silent under-build the lesson is about, not an
+  over-build.)
+- **Test 2 — laziness and precise incremental rebuild.** With nothing changed, a
+  second `make all` does no work; the grader asserts no object or the propeller was
+  rebuilt. Then swapping in the updated burner rebuilds *only* `Burner.o` and
+  `Propeller` (the other two object files keep their timestamps), and `./Propeller`
+  actually prints the new flame. The grader passes.
+- **Test 3 — a missing artifact always rebuilds.** Deleting the propeller forces it
+  to be rebuilt regardless of timestamps. The grader passes.
+- `test.sh` asserts both directions: it fails on the broken seed and passes once
+  fixed. Because the grader intentionally mutates the bench (it swaps a source and
+  deletes an artifact), `test.sh` re-seeds before each assertion so the two
+  directions cannot contaminate each other.
 
 ## Implementation plan
 
-- **`static.sh`** seeds the static structure: the full propeller Makefile from
-  mission 02 with the single break in the `CombustionChamber` rule, the
-  already-compiled `.o` files and the `Propeller` binary built from them, and the
-  fresh `Burner_new.cxx` sitting on the bench next to the installed `Burner.cxx`.
-  Idempotent (`mkdir -p`, guarded writes).
+- **`static.sh`** creates the world directory only. All dynamic content is seeded
+  by `init.sh`, because `init.sh` regenerates the bench on every (re-)start while
+  `static.sh` uses guarded writes that would otherwise keep the student's fixed
+  Makefile instead of resetting to the broken seed.
 - **`init.sh`** regenerates the dynamic content on each (re-)start and rebuilds the
-  baseline artifacts so the bench always starts with a built propeller. Keeps the
-  `g++` and `GSH_HOME` guards from the earlier missions.
-- **`check.sh`** grades laziness deterministically: it forces timestamp ordering
-  with a `sleep 1` between the baseline build and the swap (sub-second mtimes are
-  the usual source of flaky freshness checks), then asserts — via a recipe log or
-  explicit mtime check — that the swap rebuilds exactly `Burner.o` and
-  `Propeller`, that `CombustionChamber.o`/`FuelTank.o` are untouched, and that
-  `./Propeller` prints the new flame; it also asserts a repeated `make all` is a
-  no-op.
-- **`test.sh`** — self-verify against the broken seed vs. the fixed Makefile.
+  baseline propeller so the bench always starts complete. It seeds the combustion
+  chamber, the fuel tank and the burner (headers + sources), the two updated bench
+  parts (`Burner_new.cxx`, `CombustionChamber_new.cxx`), the propeller's assembly
+  code (`Propeller.cxx`), and the seeded **broken** Makefile, then runs a baseline
+  `make all`. Keeps the `g++` and `GSH_HOME` guards from the earlier missions.
+- **`check.sh`** grades laziness deterministically. Because the student authors the
+  Makefile, the grader cannot rely on a recipe marker, so it compares an artifact's
+  mtime before and after each build. Freshness relationships are forced explicitly
+  (a `sleep 1` + `touch` makes a source strictly newer than its object; a `sleep 1`
+  + `cp` makes a swap strictly newer than the object it replaces), so the grader
+  does not lean on sub-second filesystem resolution. It asserts the prerequisite
+  catch (Test 1), that a repeated `make all` is a no-op (Test 2a), that a swap
+  rebuilds only the changed branch and the output actually changes (Test 2b), and
+  that a missing artifact rebuilds (Test 3).
+- **`test.sh`** — self-verify against the broken seed vs. the fixed Makefile,
+  re-seeding between the two phases.
 - **`clean.sh`** — removes the artifacts and resets the bench for the next start.
 
 ## Timestamp pitfalls (do not let the demo die silently)
@@ -103,14 +119,15 @@ did something real.
 - **`make` needs strictly newer.** Equal timestamps are "up to date". Guard the
   swap with `sleep 1`, or have the grader force the ordering explicitly — do not
   lean on sub-second filesystem resolution.
-- **Prefer deterministic grading.** mtime comparisons are inherently racy. A
-  recipe log (a marker file each recipe touches when it runs) or explicit sleeps +
-  mtime tolerances make the grader reliable.
+- **Prefer deterministic grading.** mtime comparisons are inherently racy, so the
+  grader forces the ordering explicitly (sleep + touch / sleep + cp) rather than
+  trusting whatever the filesystem hands it.
 
 ## Narrative thread (whole world)
 
 Every mission builds a piece of the ship. Mission 03 does not add a piece — it
-makes the shop stop wasting work on pieces that are already done. That habit,
-"rebuild only what changed," is exactly what scales to the CMake arc: a real build
-system exists because hand-building everything stops working once the ship gets
-big.
+makes the shop stop wasting work on pieces that are already done, and — more
+importantly — stops trusting a build that silently ships stale parts. That habit,
+"rebuild only what changed and know it actually happened," is exactly what scales to
+the CMake arc: a real build system exists because hand-building everything stops
+working once the ship gets big.
