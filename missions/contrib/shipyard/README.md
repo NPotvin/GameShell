@@ -50,13 +50,14 @@ Play top-to-bottom. Each region is a self-contained skill arc.
 | 3 | `make/03_the_freshness_check`                    | Workshop   | Timestamps / incremental builds | 3 |
 | 4 | `make/04_the_scrapping_rule`                     | Workshop   | `.PHONY` + `clean`             | 3 |
 | 5 | `make/05_the_spec_sheet` (STRETCH)               | Workshop   | Variables + pattern rules      | 4 |
-| 6 | `transition/00_the_fabrication_rig`              | The Rig    | Why CMake; configure a build   | 3 |
-| 7 | `cmake/01_first_blueprint`                       | Fabrication Bay | Minimal `CMakeLists.txt`   | 3 |
-| 8 | `cmake/02_the_production_standard`               | Fabrication Bay | Compiler standards / conventions | 4 |
-| 9 | `cmake/03_the_subsystem_workshop`                | Fabrication Bay | `add_subdirectory()` sub-projects | 4 |
-| 10| `cmake/04_welding_the_subsystem`                 | Fabrication Bay | Linking subdirs / `target_link_libraries` | 4 |
-| 11| `cmake/05_the_external_guidance_module`          | Fabrication Bay | `find_package()` + external libs (Eigen) | 4 |
-| 12| `cmake/06_the_launch_pad`                        | Fabrication Bay | Packaging / install / advanced config | 4 |
+| 6 | `make/06_chain_reaction` (STRETCH)               | Workshop   | Automatic dependency tracking  | 3 |
+| 7 | `transition/00_the_fabrication_rig`              | The Rig    | Why CMake; configure a build   | 3 |
+| 8 | `cmake/01_first_blueprint`                       | Fabrication Bay | Minimal `CMakeLists.txt`   | 3 |
+| 9 | `cmake/02_the_production_standard`               | Fabrication Bay | Compiler standards / conventions | 4 |
+| 10| `cmake/03_the_subsystem_workshop`                | Fabrication Bay | `add_subdirectory()` sub-projects | 4 |
+| 11| `cmake/04_welding_the_subsystem`                 | Fabrication Bay | Linking subdirs / `target_link_libraries` | 4 |
+| 12| `cmake/05_the_external_guidance_module`          | Fabrication Bay | `find_package()` + external libs (Eigen) | 4 |
+| 13| `cmake/06_the_launch_pad`                        | Fabrication Bay | Packaging / install / advanced config | 4 |
 
 **Design notes (not yet coded, not indexed — build these last):**
 
@@ -144,9 +145,10 @@ solution present and (per its own assertion) failing without one.
 
 ## Current status
 
-- **Design READMEs written:** all 13 missions + 4 regions + world README.
-- **Coded & validated:** Missions 01–03 of the Workshop region —
-  `01_the_work_order`, `02_the_many_work_orders`, and `03_the_freshness_check`.
+- **Design READMEs written:** all 14 missions + 4 regions + world README.
+- **Coded & validated:** Missions 01–04 of the Workshop region —
+  `01_the_work_order`, `02_the_many_work_orders`, `03_the_freshness_check`, and
+  `04_the_scrapping_rule`.
   Each mission's `test.sh` self-verifies (it asserts the grade fails without a
   solution and passes with one), and both directions have been exercised
   through the real `gsh test` runtime. Mission 03 grades incremental,
@@ -164,8 +166,9 @@ solution present and (per its own assertion) failing without one.
   is `.PHONY`), that `clean` is idempotent, and that `make all` rebuilds the
   propeller from scratch as the aggregate entry point. Both directions are
   exercised through the real `gsh test` runtime.
-- **Design notes / pending:** Mission 05 (`05_the_spec_sheet`) and the whole Rig
-  + CMake arcs remain design-only, not coded. `cmake/07_the_shake_test` and
+- **Design notes / pending:** Missions 05 and 06 of the Workshop region
+  (`05_the_spec_sheet`, `06_chain_reaction`) and the whole Rig + CMake arcs
+  remain design-only, not coded. `cmake/07_the_shake_test` and
   `final/00_launch_the_starship` are design notes, and the entire `final/` region
   is currently un-indexed from the top-level index.
 

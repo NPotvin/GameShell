@@ -18,6 +18,8 @@ and subsystems.
 4. `04_the_scrapping_rule` — clean up: `.PHONY` targets and `make clean`.
 5. `05_the_spec_sheet` (STRETCH) — abstract the build with variables and
    pattern rules.
+6. `06_chain_reaction` (STRETCH) — automatic dependency tracking so a header
+   change rebuilds every dependent (no silent under-build).
 
 **Outcome:** by the end of this region the student can read and write a Makefile
 that builds, rebuilds incrementally, cleans, and stays maintainable. That skill
@@ -40,4 +42,5 @@ self-verifying grader).
 | `02_the_many_work_orders` | Multiple rules + inter-target deps (assembles the propeller) | **Coded & validated** — `test.sh` self-verifies; both directions exercised. |
 | `03_the_freshness_check` | Timestamps / incremental builds | **Coded & validated** — `test.sh` self-verifies; both directions exercised. |
 | `04_the_scrapping_rule` | `.PHONY` + `clean` | **Coded & validated** — `test.sh` self-verifies; both directions exercised through the real `gsh test` runtime. |
-| `05_the_spec_sheet` (STRETCH) | Variables + pattern rules | Design note only. |
+| `05_the_spec_sheet` (STRETCH) | Variables + pattern rules | Design note — variables + pattern rules only (header-dependency tracking deferred to mission 06). |
+| `06_chain_reaction` (STRETCH) | Automatic dependency tracking | Design note — `-MMD -MP` + `-include *.d`. |
