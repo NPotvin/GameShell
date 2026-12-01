@@ -29,7 +29,9 @@ what the final capstone (`final/00_launch_the_starship`) assembles.
 - `final/00_launch_the_starship` — capstone: assemble subsystems + external
   modules + tests and "launch".
 
-**Grading contract:** each mission ships `static.sh`, `check.sh`, `test.sh`.
-Every cmake mission's `test.sh` writes its own correct `component.cxx` before
-checking (self-contained grader) — this is the fix for the stale-seed bug. See
-the world `README.md`.
+**Grading contract:** each mission ships `init.sh` (the dynamic content —
+sources + `CMakeLists.txt`, regenerated on every restart), `static.sh` (the
+mission's directory plus any fixed boilerplate, idempotent), `check.sh` (grader)
+and `test.sh` (self-verifying). The dynamic content is the student's starting
+state, so it always lives in `init.sh`, never `static.sh`. See the world
+`README.md`.

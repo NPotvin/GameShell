@@ -36,8 +36,9 @@ CMake's built-in testing makes this first-class.
 - `test.sh`: self-verify.
 
 ## Implementation plan (proposed)
-- `static.sh`: seed the ship + a test program/script and a `CMakeLists.txt`
-  without `enable_testing()`/`add_test()`.
+- `static.sh`: creates the world directory only.
+- `init.sh`: regenerate the bench — seed the ship + a test program/script and a
+  `CMakeLists.txt` without `enable_testing()`/`add_test()`. `rm -f` before writing.
 - `check.sh`: `cmake -S . -B build` with `-DENABLE_TESTING=ON`, `ctest` in
   `build`; assert the suite runs and passes.
 - `test.sh`: self-verify.

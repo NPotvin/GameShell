@@ -34,9 +34,10 @@ its own blueprint, and the main bay pulls them in.
 - `test.sh` asserts both directions.
 
 ## Implementation plan
-- `static.sh`: seed a `guidance/` (or similar) subdirectory with its own source
-  + a tiny `CMakeLists.txt`, plus a top `CMakeLists.txt` that does **not** yet
-  call `add_subdirectory` (student adds it).
+- `static.sh`: creates the world directory only.
+- `init.sh`: regenerate the bench — seed a `guidance/` subdirectory with its own
+  source + a tiny `CMakeLists.txt`, plus a top `CMakeLists.txt` that does
+  **not** yet call `add_subdirectory` (student adds it). `rm -f` before writing.
 - `check.sh`: configure + build; assert both targets exist.
 - `test.sh`: self-verify.
 - `clean.sh`: `rm -rf build` + restore seed.

@@ -36,9 +36,11 @@ the installed module, checks it's new enough, and links against it.
   grader).
 
 ## Implementation plan
-- `static.sh`: seed `component.cxx` that uses the external lib's API (Eigen
-  `.matrix` / `VectorXf` etc.) and a `component_config.h` with a version string.
-  Idempotent, isolated seed.
+- `static.sh`: creates the world directory only.
+- `init.sh`: regenerate the bench — seed `component.cxx` that uses the external
+  lib's API (Eigen `.matrix` / `VectorXf` etc.) and a `component_config.h` with a
+  version string. Keep it isolated and self-contained — this is exactly the
+  standing fix for the stale-seed bug — and `rm -f` before writing.
 - `check.sh`: `cmake -S . -B build && cmake --build build`; assert it links the
   external lib and the output is correct.
 - `test.sh`: self-verify.

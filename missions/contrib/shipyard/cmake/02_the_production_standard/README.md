@@ -36,8 +36,10 @@ the same warnings, the same output, every time.
 - `test.sh` asserts both directions.
 
 ## Implementation plan
-- `static.sh`: seed `component.cxx` using a C++17 feature + something that warns;
-  a `CMakeLists.txt` that lacks the standards.
+- `static.sh`: creates the world directory only.
+- `init.sh`: regenerate the bench — seed `component.cxx` using a C++17 feature +
+  something that warns, and a `CMakeLists.txt` that lacks the standards. Each
+  restart: `rm -f` the seeded files first, then write them.
 - `check.sh`: configure + build; assert (a) it compiles with warnings *on*,
   (b) the artifact is in the configured output dir.
 - `test.sh`: self-verify.

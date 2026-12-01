@@ -22,5 +22,7 @@ makes the Fabrication Bay missions that follow feel like upgrades, not a new
 language.
 
 ## Grading contract
-Same convention: `static.sh` (world seed) · `check.sh` (grader) · `test.sh`
-(self-verifying). 3 tests. See the world `README.md`.
+Same convention: `init.sh` (world seed — the hand-written `Makefile` + source,
+regenerated each restart) · `static.sh` (the mission directory only) ·
+`check.sh` (grader) · `test.sh` (self-verifying). 3 tests. See the world
+`README.md`.

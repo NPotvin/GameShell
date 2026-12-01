@@ -35,8 +35,10 @@ into the ship's chassis and make sure the wires connect. Welding = linking.
 - `test.sh` asserts both directions.
 
 ## Implementation plan
-- `static.sh`: seed the main target + the subsystem library from mission 03, but
-  a `CMakeLists.txt` that **omits** the `target_link_libraries` call.
+- `static.sh`: creates the world directory only.
+- `init.sh`: regenerate the bench — seed the main target + the subsystem library
+  from mission 03, but a `CMakeLists.txt` that **omits** the
+  `target_link_libraries` call. `rm -f` before writing.
 - `check.sh`: build; assert the executable links and behaves per the subsystem.
 - `test.sh`: self-verify.
 - `clean.sh`: `rm -rf build` + restore seed.

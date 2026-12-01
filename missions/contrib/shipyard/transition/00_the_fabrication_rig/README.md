@@ -36,8 +36,10 @@ blueprint, generated build files, any toolchain.
 - `test.sh` asserts both directions.
 
 ## Implementation plan
-- `static.sh`: seed the old, bloated hand-written `Makefile` + the source;
-  leave **no** `CMakeLists.txt` (student creates it). Idempotent, isolated seed.
+- `static.sh`: creates the world directory only.
+- `init.sh`: regenerate the bench — seed the old, bloated hand-written `Makefile`
+  + the source, and leave **no** `CMakeLists.txt` (student creates it). `rm -f`
+  the seed files before writing.
 - `check.sh`: `cmake -S . -B build && cmake --build build`; assert the executable
   exists and runs.
 - `test.sh`: self-verify.

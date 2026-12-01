@@ -30,9 +30,12 @@ that describes the ship. One project, one executable, three lines.
 - `test.sh` asserts the fail/pass directions.
 
 ## Implementation plan
-- `static.sh`: seed `component.cxx` — a **simple** program using `sqrt()` (NOT the
-  Eigen variant; see the stale-seed lesson). Idempotent guard:
-  `if [ ! -f "$src" ]`.
+- `static.sh`: creates the world directory only (`mkdir -p "$GSH_HOME"`).
+- `init.sh`: seed `component.cxx` — a **simple** program using `sqrt()` (NOT the
+  Eigen variant; see the stale-seed lesson). This is the dynamic content, so it
+  is regenerated on every restart: `rm -f` the file first (only on a path
+  verified non-empty and intended — see the world README's init.sh `rm`-safety
+  rule), then write it. Not the "seed only if absent" `static.sh` guard.
 - `check.sh`: `cmake -S . -B build && cmake --build build`; assert the executable
   exists and its output matches the expected sqrt value.
 - `test.sh`: self-verify against stub vs reference solution.

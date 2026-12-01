@@ -36,8 +36,10 @@ the Makefile by hand for every new order. "There has to be a *spec* — a templa
 - `test.sh` asserts both directions.
 
 ## Implementation plan
-- `static.sh`: seed several sources + a `Makefile` with explicit per-file rules
-  (the "old way"). The student must replace it with variables + a pattern rule.
+- `static.sh`: creates the world directory only.
+- `init.sh`: regenerate the bench — seed several sources + a `Makefile` with
+  explicit per-file rules (the "old way"). The student must replace it with
+  variables + a pattern rule. `rm -f` before writing.
 - `check.sh`: add an *extra* source at grade time and assert the build picks it
   up without editing the Makefile (proves the pattern rule), then build.
 - `test.sh`: self-verify.

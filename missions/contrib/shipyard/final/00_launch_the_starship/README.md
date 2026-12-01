@@ -38,9 +38,10 @@ piece is missing or mis-linked, the launch fails — no partial credit.
 - `test.sh`: self-verify.
 
 ## Implementation plan (proposed)
-- `static.sh`: seed a partially-assembled ship project that is **missing** the
-  wiring the student must add (e.g. a subsystem built but not linked, a test that
-  isn't registered, no install rule).
+- `static.sh`: creates the world directory only.
+- `init.sh`: regenerate the bench — seed a partially-assembled ship project that
+  is **missing** the wiring the student must add (e.g. a subsystem built but not
+  linked, a test that isn't registered, no install rule). `rm -f` before writing.
 - `check.sh`: configure → build → `ctest` → install → run; assert the whole chain.
 - `test.sh`: self-verify.
 - `auto.sh`: development aid — auto-completes the mission by writing the
