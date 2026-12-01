@@ -41,6 +41,10 @@ CMake's built-in testing makes this first-class.
 - `check.sh`: `cmake -S . -B build` with `-DENABLE_TESTING=ON`, `ctest` in
   `build`; assert the suite runs and passes.
 - `test.sh`: self-verify.
+- `auto.sh`: development aid — auto-completes the mission by writing the
+  worked reference `CMakeLists.txt`, configures and builds it, and grades
+  via `gsh check`. Not part of the student play path; not shipped in the
+  distribution archives.
 
 ## Open questions for Nick
 - Test language/implementation (a C++ test binary vs a shell script test).

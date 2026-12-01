@@ -43,6 +43,10 @@ piece is missing or mis-linked, the launch fails — no partial credit.
   isn't registered, no install rule).
 - `check.sh`: configure → build → `ctest` → install → run; assert the whole chain.
 - `test.sh`: self-verify.
+- `auto.sh`: development aid — auto-completes the mission by writing the
+  worked reference `CMakeLists.txt`, configures and builds it, and grades
+  via `gsh check`. Not part of the student play path; not shipped in the
+  distribution archives.
 
 ## Open questions for Nick
 - How much is pre-seeded vs. student-built (the capstone should be genuinely

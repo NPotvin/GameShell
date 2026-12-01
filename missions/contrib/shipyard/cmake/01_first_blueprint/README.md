@@ -37,6 +37,10 @@ that describes the ship. One project, one executable, three lines.
   exists and its output matches the expected sqrt value.
 - `test.sh`: self-verify against stub vs reference solution.
 - `clean.sh`: `rm -rf build` and restore the seed.
+- `auto.sh`: development aid — auto-completes the mission by writing the
+  worked reference `CMakeLists.txt`, configures and builds it, and grades
+  via `gsh check`. Not part of the student play path; not shipped in the
+  distribution archives.
 
 ## Open questions for Nick
 - Exact source content and the expected numeric output to assert.

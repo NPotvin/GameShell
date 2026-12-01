@@ -37,6 +37,9 @@ name a target after a file that exists, Make thinks the work is already done.
 - `check.sh`: create a same-named file, run `make clean`, assert it is removed.
 - `test.sh`: self-verify.
 - `clean.sh`: restore pristine seed.
+- `auto.sh`: development aid — auto-completes the mission by writing the
+  worked reference `Makefile`, builds, and grades via `gsh check`. Not part
+  of the student play path; not shipped in the distribution archives.
 
 ## Open questions for Nick
 - Whether to also cover `all` as a phony meta-target or keep focus on `clean`.

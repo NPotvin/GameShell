@@ -40,6 +40,10 @@ into the ship's chassis and make sure the wires connect. Welding = linking.
 - `check.sh`: build; assert the executable links and behaves per the subsystem.
 - `test.sh`: self-verify.
 - `clean.sh`: `rm -rf build` + restore seed.
+- `auto.sh`: development aid — auto-completes the mission by writing the
+  worked reference `CMakeLists.txt`, configures and builds it, and grades
+  via `gsh check`. Not part of the student play path; not shipped in the
+  distribution archives.
 
 ## Open questions for Nick
 - Confirm reuse of the mission-03 subsystem as the linked library (continuity).

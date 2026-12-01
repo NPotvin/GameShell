@@ -39,6 +39,10 @@ before the capstone.
   landed at the expected paths.
 - `test.sh`: self-verify.
 - `clean.sh`: `rm -rf build` + restore seed.
+- `auto.sh`: development aid — auto-completes the mission by writing the
+  worked reference `CMakeLists.txt`, configures and builds it, and grades
+  via `gsh check`. Not part of the student play path; not shipped in the
+  distribution archives.
 
 ## Open questions for Nick
 - Depth: plain `install(TARGETS)` only, or also config-file generation / header

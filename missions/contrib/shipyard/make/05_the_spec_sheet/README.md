@@ -42,6 +42,9 @@ the Makefile by hand for every new order. "There has to be a *spec* — a templa
   up without editing the Makefile (proves the pattern rule), then build.
 - `test.sh`: self-verify.
 - `clean.sh`: remove artifacts.
+- `auto.sh`: development aid — auto-completes the mission by writing the
+  worked reference `Makefile`, builds, and grades via `gsh check`. Not part
+  of the student play path; not shipped in the distribution archives.
 
 ## Open questions for Nick
 - Depth: pattern rules only, or also automatic dependency generation (`-MMD -MP`

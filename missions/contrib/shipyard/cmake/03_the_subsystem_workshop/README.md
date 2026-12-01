@@ -40,6 +40,10 @@ its own blueprint, and the main bay pulls them in.
 - `check.sh`: configure + build; assert both targets exist.
 - `test.sh`: self-verify.
 - `clean.sh`: `rm -rf build` + restore seed.
+- `auto.sh`: development aid — auto-completes the mission by writing the
+  worked reference `CMakeLists.txt`, configures and builds it, and grades
+  via `gsh check`. Not part of the student play path; not shipped in the
+  distribution archives.
 
 ## Open questions for Nick
 - What the subsystem is (guidance? power core?) and whether it should be a

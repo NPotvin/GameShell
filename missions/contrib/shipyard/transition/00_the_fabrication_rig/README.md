@@ -42,6 +42,10 @@ blueprint, generated build files, any toolchain.
   exists and runs.
 - `test.sh`: self-verify.
 - `clean.sh`: `rm -rf build` + restore the seed.
+- `auto.sh`: development aid — auto-completes the mission by writing the
+  worked reference `CMakeLists.txt`, configures and builds it, and grades
+  via `gsh check`. Not part of the student play path; not shipped in the
+  distribution archives.
 
 ## Open questions for Nick
 - How "bloated" the starter Makefile should be (enough to motivate, not so much
