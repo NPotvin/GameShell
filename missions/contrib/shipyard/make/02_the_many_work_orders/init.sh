@@ -49,11 +49,11 @@ _mission_init() {
 
 #include <string>
 
-// A ship component. art() returns the piece's ASCII-art signature.
+// A ship component. str() returns the piece's ASCII-art signature.
 class CombustionChamber
 {
 public:
-    std::string art() const;
+    std::string str() const;
 };
 
 #endif // SHIPYARD_COMBUSTION_CHAMBER_H
@@ -62,7 +62,7 @@ EOF
   cat > "$chamber_cxx" <<'EOF'
 #include "CombustionChamber.h"
 
-std::string CombustionChamber::art() const
+std::string CombustionChamber::str() const
 {
     return "    .-====-.    ";
 }
@@ -75,11 +75,11 @@ EOF
 
 #include <string>
 
-// A ship component. art() returns the piece's ASCII-art signature.
+// A ship component. str() returns the piece's ASCII-art signature.
 class FuelTank
 {
 public:
-    std::string art() const;
+    std::string str() const;
 };
 
 #endif // SHIPYARD_FUEL_TANK_H
@@ -88,7 +88,7 @@ EOF
   cat > "$tank_cxx" <<'EOF'
 #include "FuelTank.h"
 
-std::string FuelTank::art() const
+std::string FuelTank::str() const
 {
     return "   [ FUEL-TANK ]  ";
 }
@@ -101,11 +101,11 @@ EOF
 
 #include <string>
 
-// A ship component. art() returns the piece's ASCII-art signature.
+// A ship component. str() returns the piece's ASCII-art signature.
 class Burner
 {
 public:
-    std::string art() const;
+    std::string str() const;
 };
 
 #endif // SHIPYARD_BURNER_H
@@ -114,7 +114,7 @@ EOF
   cat > "$burner_cxx" <<'EOF'
 #include "Burner.h"
 
-std::string Burner::art() const
+std::string Burner::str() const
 {
     return "    (~ FLAME ~)   ";
 }
@@ -129,7 +129,7 @@ EOF
 //
 // The base rocket is the assembly of three components: the combustion chamber,
 // the fuel tank and the burner. Each component is its own piece of code with an
-// art() method that returns its ASCII-art signature. This program is the
+// str() method that returns its ASCII-art signature. This program is the
 // assembly: it links the three components together and prints their art joined
 // into a single propeller -- the base rocket of the ship.
 
@@ -156,7 +156,7 @@ int main()
     FuelTank tank;
     Burner burner;
 
-    const std::vector<std::string> art = {tank.art(), chamber.art(), burner.art()};
+    const std::vector<std::string> art = {tank.str(), chamber.str(), burner.str()};
 
     // One canvas width for the whole propeller.
     int width = 24;
@@ -175,19 +175,19 @@ int main()
 
     // Top shaft + the fuel tank (top component).
     std::cout << "                ||\n";
-    blade("fuel tank", tank.art());
+    blade("fuel tank", tank.str());
 
     // Hub connector.
     std::cout << "             _||_\n";
 
     // The combustion chamber is the hub, dead centre.
     std::cout << "          .-'||'-.\n";
-    blade("combustion chamber", chamber.art());
+    blade("combustion chamber", chamber.str());
     std::cout << "          '-.||-\n";
 
     // Bottom connector + the burner (bottom component).
     std::cout << "             _||_\n";
-    blade("burner", burner.art());
+    blade("burner", burner.str());
     std::cout << "                ||\n\n";
 
     std::cout << "        three components, one propeller.\n";

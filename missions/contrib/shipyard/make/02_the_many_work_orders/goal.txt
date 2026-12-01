@@ -9,7 +9,7 @@ On the bench are three components, already forged and ready:
     - a new fuel tank,
     - and a new burner.
 
-Each is its own piece of code with an ``art()`` method that returns its ASCII
+Each is its own piece of code with an ``str()`` method that returns its ASCII
 art. The propeller (``Propeller.cxx``, already on the bench) is the base rocket:
 it links the three components together and prints their art joined into one
 picture. The propeller is the one program this mission ships, and its ``main()``

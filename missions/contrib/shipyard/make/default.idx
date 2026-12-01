@@ -1,0 +1,6 @@
+# The Workshop (make) -- missions in play order.
+# Only coded, checkable missions are indexed. Missions 03-05 (the freshness
+# check, the scrapping rule, the spec sheet) are design notes (README only) and
+# will be added once they carry a check.sh.
+01_the_work_order
+02_the_many_work_orders
