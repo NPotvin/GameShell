@@ -20,7 +20,7 @@ _mission_test() {
   grade() { source "$home/check.sh" >/dev/null 2>&1; echo $?; }
 
   # --- 1. Seed-fail: no CMakeLists.txt -> the grade must fail.
-  rm -rf -- "$home/build"; rm -f -- "$home"/*.o "$home"/Propeller "$home"/CMakeLists.txt
+  rm -rf -- "$home/build"; rm -f -- "$home"/*.o "$home"/SpecSheet "$home"/CMakeLists.txt
   source "$home/init.sh" >/dev/null 2>&1
   s="$(grade)"
   if [ "$s" = 0 ]; then echo "FAIL: seeded bench should fail the grade (got a pass)"; rc=1
@@ -33,15 +33,15 @@ _mission_test() {
   else echo "FAIL: worked solution should pass the grade (got $s)"; rc=1; fi
 
   # --- 3. Near-miss-fail: add_executable() missing one component must fail.
-  rm -rf -- "$home/build"; rm -f -- "$home"/*.o "$home"/Propeller "$home"/CMakeLists.txt
+  rm -rf -- "$home/build"; rm -f -- "$home"/*.o "$home"/SpecSheet "$home"/CMakeLists.txt
   source "$home/init.sh" >/dev/null 2>&1
   cat > "$home/CMakeLists.txt" <<'EOF'
 cmake_minimum_required(VERSION 3.16)
-project(Propeller LANGUAGES CXX)
+project(SpecSheet LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Deliberately drops Cockpit.cxx -> link fails (undefined reference to Cockpit::str()).
-add_executable(Propeller
+add_executable(SpecSheet
   Propeller.cxx
   CombustionChamber.cxx
   FuelTank.cxx
@@ -57,7 +57,7 @@ EOF
   else echo "PASS: near-miss CMakeLists.txt (missing a part) fails the grade"; fi
 
   # Leave the bench clean: no CMakeLists.txt, no build directory.
-  rm -rf -- "$home/build"; rm -f -- "$home"/*.o "$home"/Propeller "$home"/CMakeLists.txt
+  rm -rf -- "$home/build"; rm -f -- "$home"/*.o "$home"/SpecSheet "$home"/CMakeLists.txt
 
   if [ "$rc" = 0 ]; then echo "Mission 00 validation passed."; fi
   return "$rc"

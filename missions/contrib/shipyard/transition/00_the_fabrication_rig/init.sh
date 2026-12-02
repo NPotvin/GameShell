@@ -426,10 +426,10 @@ EOF
 CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra
 
-all: Propeller
+all: SpecSheet
 
-Propeller: Propeller.cxx CombustionChamber.o FuelTank.o Burner.o NoseCone.o Fins.o Booster.o LandingLegs.o Cockpit.o
-	$(CXX) $(CXXFLAGS) -o Propeller Propeller.cxx CombustionChamber.o FuelTank.o Burner.o NoseCone.o Fins.o Booster.o LandingLegs.o Cockpit.o
+SpecSheet: Propeller.cxx CombustionChamber.o FuelTank.o Burner.o NoseCone.o Fins.o Booster.o LandingLegs.o Cockpit.o
+	$(CXX) $(CXXFLAGS) -o SpecSheet Propeller.cxx CombustionChamber.o FuelTank.o Burner.o NoseCone.o Fins.o Booster.o LandingLegs.o Cockpit.o
 
 CombustionChamber.o: CombustionChamber.cxx CombustionChamber.h ShipPart.h IgnitorConfig.h
 	$(CXX) $(CXXFLAGS) -c CombustionChamber.cxx -o CombustionChamber.o
@@ -456,7 +456,7 @@ Cockpit.o: Cockpit.cxx Cockpit.h ShipPart.h
 	$(CXX) $(CXXFLAGS) -c Cockpit.cxx -o Cockpit.o
 
 clean:
-	rm -f *.o Propeller
+	rm -f *.o SpecSheet
 EOF
 
   return 0

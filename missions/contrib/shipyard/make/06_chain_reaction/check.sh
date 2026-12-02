@@ -27,7 +27,7 @@ _mission_check() {
   die() { echo "$1" >&2; rm -f -- "$before_log"; }
 
   # ---- reset grader artifacts from any prior run (idempotency) ----
-  rm -f -- "$home"/*.o "$home"/*.d "$home/Propeller" "$before_log"
+  rm -f -- "$home"/*.o "$home"/*.d "$home/SpecSheet" "$before_log"
 
   # ---- Test 1 (core fix, fails on the seeded sheet): editing the shared header
   # must relink the ship. ----
@@ -41,7 +41,7 @@ _mission_check() {
     return 1
   fi
   local ship0
-  ship0="$(stat -c %Y "$home/Propeller")"
+  ship0="$(stat -c %Y "$home/SpecSheet")"
 
   sleep 1
   touch "$home/ShipPart.h"
@@ -50,7 +50,7 @@ _mission_check() {
     die "The rebuild after editing the shared header failed."
     return 1
   fi
-  if [ "$(stat -c %Y "$home/Propeller")" -le "$ship0" ]
+  if [ "$(stat -c %Y "$home/SpecSheet")" -le "$ship0" ]
   then
     die "Editing the shared header (ShipPart.h) did not rebuild the ship: make does not know the objects depend on the header it includes. Teach make to track dependencies automatically (-MMD -MP and -include *.d), so a header change ripples to every dependent instead of being silently ignored."
     return 1
@@ -143,7 +143,7 @@ _mission_check() {
     stat -c %Y "$home/$p.o" >> "$before_log"
   done
   local ship4_0
-  ship4_0="$(stat -c %Y "$home/Propeller")"
+  ship4_0="$(stat -c %Y "$home/SpecSheet")"
 
   sleep 1
   touch "$home/ShipPart.h"
@@ -169,7 +169,7 @@ _mission_check() {
     die "Editing the shared header rebuilt $rebuilt of 8 parts, not all of them."
     return 1
   fi
-  if [ "$(stat -c %Y "$home/Propeller")" -le "$ship4_0" ]
+  if [ "$(stat -c %Y "$home/SpecSheet")" -le "$ship4_0" ]
   then
     die "The shared header changed but the ship was not relinked (the entry program must depend on the rebuilt parts)."
     return 1
@@ -195,13 +195,13 @@ _mission_check() {
   # the whole ship AND write a .d for each part, each listing the shared header.
   # This proves the mechanism works from a clean slate, not that a ledger was lying
   # around.
-  rm -f -- "$home"/*.o "$home"/*.d "$home/Propeller" "$before_log"
+  rm -f -- "$home"/*.o "$home"/*.d "$home/SpecSheet" "$before_log"
   if ! make -C "$home" all >/dev/null 2>&1
   then
     die "A cold rebuild (no objects or ledgers present) failed to build the ship."
     return 1
   fi
-  if [ ! -x "$home/Propeller" ] || [ -z "$(cd "$home" && ./Propeller 2>/dev/null)" ]
+  if [ ! -x "$home/SpecSheet" ] || [ -z "$(cd "$home" && ./SpecSheet 2>/dev/null)" ]
   then
     die "The cold build produced no running ship."
     return 1
@@ -216,7 +216,7 @@ _mission_check() {
   done
 
   # ---- clean up grader artifacts for the next run ----
-  rm -f -- "$home"/*.o "$home"/*.d "$home/Propeller" "$before_log"
+  rm -f -- "$home"/*.o "$home"/*.d "$home/SpecSheet" "$before_log"
   return 0
 }
 

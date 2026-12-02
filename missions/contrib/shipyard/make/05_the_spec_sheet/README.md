@@ -60,7 +60,7 @@ variables — no per-file rules, and no per-file header prerequisites.
 ## Design decisions
 - **Five new components — ten files (`*.cxx`/`*.h`):** NoseCone, Fins, Booster,
   LandingLegs, and Cockpit. All share the base-class header `ShipPart.h`,
-  extending the base rocket (CombustionChamber + FuelTank + Burner → Propeller)
+  extending the base rocket (CombustionChamber + FuelTank + Burner → SpecSheet)
   into a crewed ship — which also sets up the later CMake capstone.
 - **Two components own a config header.** `CombustionChamber.h` includes
   `IgnitorConfig.h` and `FuelTank.h` includes `InjectorConfig.h` — each a

@@ -18,18 +18,18 @@ _mission_check() {
   rm -f -- "$home/Wing.cxx" "$home/Wing.h" "$home/Wing.o" "$home/marker" "$home/gxxwrap"
 
   # ---- Test 1: the sheet builds the whole ship from the provided sources ----
-  rm -f -- "$home"/*.o "$home/Propeller"   # force a clean baseline build
+  rm -f -- "$home"/*.o "$home/SpecSheet"   # force a clean baseline build
   if ! make -C "$home" all >/dev/null 2>&1
   then
     echo "The fabricator failed to build the ship from the sheet." >&2
     return 1
   fi
-  if [ ! -x "$home/Propeller" ]
+  if [ ! -x "$home/SpecSheet" ]
   then
-    echo "The sheet built no ship (no Propeller)." >&2
+    echo "The sheet built no ship (no SpecSheet)." >&2
     return 1
   fi
-  if [ -z "$(cd "$home" && ./Propeller 2>/dev/null)" ]
+  if [ -z "$(cd "$home" && ./SpecSheet 2>/dev/null)" ]
   then
     echo "The ship ran but produced no output." >&2
     return 1
@@ -62,13 +62,13 @@ std::string Wing::str() const
 }
 EOF
 
-  rm -f -- "$home/Propeller"              # force a relink so the new object matters
+  rm -f -- "$home/SpecSheet"              # force a relink so the new object matters
   if ! make -C "$home" all >/dev/null 2>&1
   then
     echo "A part from the crate (Wing) was not built: the sheet only knows the parts already on the bench. Use a pattern rule (%.o: %.cxx) so any part is built." >&2
     return 1
   fi
-  if [ ! -x "$home/Propeller" ]
+  if [ ! -x "$home/SpecSheet" ]
   then
     echo "The new part compiled but was not wired into the ship (is it in the link?). Derive the object list from the sources with a variable, not a hand-written link line." >&2
     return 1
@@ -78,7 +78,7 @@ EOF
   # rule alone would rebuild the object, but a hand-written link line would leave
   # the ship unrelinked -- so both the rebuild and the relink are required.
   local relink0
-  relink0="$(stat -c %Y "$home/Propeller")"
+  relink0="$(stat -c %Y "$home/SpecSheet")"
   sleep 1
   rm -f -- "$home/Wing.o"
   if ! make -C "$home" all >/dev/null 2>&1 || [ ! -f "$home/Wing.o" ]
@@ -86,7 +86,7 @@ EOF
     echo "The sheet has no pattern rule: deleting the crate part's object was not rebuilt (use %.o: %.cxx)." >&2
     return 1
   fi
-  if [ "$(stat -c %Y "$home/Propeller")" -le "$relink0" ]
+  if [ "$(stat -c %Y "$home/SpecSheet")" -le "$relink0" ]
   then
     echo "The crate part was compiled but not linked into the ship: derive the object list from the sources so the entry relinks every part, instead of a hand-written link line." >&2
     return 1
@@ -95,7 +95,7 @@ EOF
   # ---- Test 3: the compiler is a variable (reconfigurable) ----
   # Force a clean rebuild with a compiler wrapper. If the recipes use $(CXX), the
   # wrapper runs and stamps a marker; a hard-coded 'g++' never calls it.
-  rm -f -- "$home"/*.o "$home/Propeller" "$home/marker"
+  rm -f -- "$home"/*.o "$home/SpecSheet" "$home/marker"
   real_gxx="$(command -v g++)"
   {
     printf '#!/bin/sh\n'
@@ -129,7 +129,7 @@ EOF
   b0="$(stat -c %Y "$home/Burner.o")"
   l0="$(stat -c %Y "$home/LandingLegs.o")"
   cp0="$(stat -c %Y "$home/Cockpit.o")"
-  p0="$(stat -c %Y "$home/Propeller")"
+  p0="$(stat -c %Y "$home/SpecSheet")"
 
   sleep 1
   touch "$home/NoseCone.cxx"               # simulate an edit to one part
@@ -143,7 +143,7 @@ EOF
   b1="$(stat -c %Y "$home/Burner.o")"
   l1="$(stat -c %Y "$home/LandingLegs.o")"
   cp1="$(stat -c %Y "$home/Cockpit.o")"
-  p1="$(stat -c %Y "$home/Propeller")"
+  p1="$(stat -c %Y "$home/SpecSheet")"
 
   if [ "$nose1" -le "$nose0" ]
   then

@@ -6,7 +6,7 @@
 
 _mission_clean() {
   # The outputs are the compiled objects and the forged ship.
-  rm -f -- "$GSH_HOME"/*.o "$GSH_HOME/Propeller"
+  rm -f -- "$GSH_HOME"/*.o "$GSH_HOME/SpecSheet"
 }
 
 _mission_clean

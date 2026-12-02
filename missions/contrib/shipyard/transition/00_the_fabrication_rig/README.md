@@ -33,10 +33,10 @@ three checks:
   fails to configure → grader fails. (The fail direction -- the student must create
   a project.)
 - **Test 2:** a `CMakeLists.txt` present → `cmake -S . -B build` configures and
-  `cmake --build build` produces `build/Propeller`, executable, and the source root
+  `cmake --build build` produces `build/SpecSheet`, executable, and the source root
   stays clean (out-of-source). A target that omits a part fails to link; a build that
   writes artifacts into the source root fails this. (The core fix.)
-- **Test 3:** `build/Propeller` runs and prints the whole ship (non-empty output). A
+- **Test 3:** `build/SpecSheet` runs and prints the whole ship (non-empty output). A
   trivial build (a touch target) passes the file checks but produces no output, so
   this closes that hole. (Correctness.)
 - `test.sh` asserts both directions (seed-fail and worked solution).

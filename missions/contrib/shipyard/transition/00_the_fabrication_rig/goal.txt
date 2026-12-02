@@ -15,14 +15,14 @@ Steps:
 
   3. Run the result and confirm the whole ship is printed:
 
-         ./build/Propeller
+         ./build/SpecSheet
 
 The executable must live in build/ (out-of-source), and the source directory must
 stay clean -- nothing compiled may be written into the root.
 
 Deliverables:
-  - A CMakeLists.txt with a project(), a C++17 standard, and an add_executable(Propeller
+  - A CMakeLists.txt with a project(), a C++17 standard, and an add_executable(SpecSheet
     ...) that lists every ship part: Propeller.cxx plus CombustionChamber.cxx,
     FuelTank.cxx, Burner.cxx, NoseCone.cxx, Fins.cxx, Booster.cxx, LandingLegs.cxx,
     Cockpit.cxx.
-  - A working out-of-source build at build/Propeller that prints all eight parts.
+  - A working out-of-source build at build/SpecSheet that prints all eight parts.

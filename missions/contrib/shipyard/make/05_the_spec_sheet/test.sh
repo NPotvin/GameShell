@@ -26,7 +26,7 @@ _mission_test() {
 CXX      := g++
 CFLAGS   := -std=c++17 -Wall -Wextra
 ENTRY    := Propeller.cxx
-TARGET   := Propeller
+TARGET   := SpecSheet
 SRCS     := $(filter-out $(ENTRY),$(wildcard *.cxx))
 OBJS     := $(patsubst %.cxx,%.o,$(SRCS))
 

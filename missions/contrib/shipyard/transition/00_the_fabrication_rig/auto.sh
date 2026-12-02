@@ -22,13 +22,13 @@ _mission_auto() {
   # components. One target, one line. This is the "forty rules" collapsed to one.
   cat > "$makelists" <<'EOF'
 cmake_minimum_required(VERSION 3.16)
-project(Propeller LANGUAGES CXX)
+project(SpecSheet LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # The entry program and every ship part it assembles -- one target, one line.
-add_executable(Propeller
+add_executable(SpecSheet
   Propeller.cxx
   CombustionChamber.cxx
   FuelTank.cxx

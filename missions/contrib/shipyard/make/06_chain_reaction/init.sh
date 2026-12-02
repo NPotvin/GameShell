@@ -435,7 +435,7 @@ CXXFLAGS := -std=c++17 -Wall -Wextra
 
 # The entry program and the whole ship it forges.
 ENTRY    := Propeller.cxx
-TARGET   := Propeller
+TARGET   := SpecSheet
 
 # Every part on the bench except the entry program, and the objects they compile to.
 SRCS     := $(filter-out $(ENTRY),$(wildcard *.cxx))
