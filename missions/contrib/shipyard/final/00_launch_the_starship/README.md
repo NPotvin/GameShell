@@ -8,9 +8,10 @@ Capstone design note. Not implemented, not in the top-level index. Build after
 
 ## Objective
 A single mission that forces the student to assemble **everything** they learned
-into one working starship: the multi-directory CMake project (missions 03–04),
-the external guidance module (mission 05), the standard/build hygiene (mission
-02), the packaging (mission 06), and the tests (mission 07) — then "launch" the
+into one working starship: the multi-directory CMake project (missions 03–05,
+decomposing the ship and welding every subsystem into a namespaced library), the
+standard/build hygiene (mission 02), the packaging (mission 06), and the tests
+(mission 07) — then "launch" the
 ship. The ship is the same one the Workshop and Rig forged and the Bay described
 and extended; the capstone ties the whole CMake project together and clears it for
 launch.
@@ -28,8 +29,8 @@ piece is missing or mis-linked, the launch fails — no partial credit.
 - The satisfaction of shipping something that works.
 
 ## Deliverable
-- A complete starship build: subsystems linked, external guidance module found,
-  installed, tested, and runnable.
+A complete starship build: subsystems linked as namespaced libraries, installed,
+tested, and runnable.
 
 ## Validation (check.sh / test.sh) — proposed
 - **Test 1:** any required subsystem/module/standard missing → build or test

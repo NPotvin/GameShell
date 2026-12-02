@@ -10,8 +10,8 @@ missions here are design notes; build them last, as a capstone sequence.
 ## Missions
 
 - `final/00_launch_the_starship` — the capstone: assemble the ship (the
-  multi-directory CMake project, the external guidance module, the build
-  standard, the packaging, and the tests) and "launch" it.
+  multi-directory CMake project, the namespaced-library weld (missions 04–05),
+  the build standard, the packaging, and the tests) and "launch" it.
 
 `cmake/07_the_shake_test` is a **Fabrication Bay** teaching step (CTest), not a
 final-region mission — it belongs at the end of the Fabrication Bay arc, where it

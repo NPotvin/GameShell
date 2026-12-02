@@ -33,7 +33,7 @@ subsystems, the modules — are all wired together by the capstone into one ship
 - **The Fabrication Rig** — the bridge: why hand-written Makefiles stop scaling
   and CMake is brought in.
 - **The Fabrication Bay** — the automated line. Writing CMake build systems:
-  projects, standards, sub-projects, linking, external dependencies, packaging.
+  projects, standards, sub-projects, linking, namespacing, interfaces, packaging.
 - **Testing & Launch** (design notes) — registering tests with CTest, then a
   capstone that assembles everything and "launches" the starship.
 
@@ -55,8 +55,8 @@ Play top-to-bottom. Each region is a self-contained skill arc.
 | 8 | `cmake/01_first_blueprint`                       | Fabrication Bay | Minimal `CMakeLists.txt`   | 3 |
 | 9 | `cmake/02_the_production_standard`               | Fabrication Bay | Compiler standards / conventions | 6 |
 | 10| `cmake/03_the_subsystem_workshop`                | Fabrication Bay | `add_subdirectory()` sub-projects | 4 |
-| 11| `cmake/04_welding_the_subsystem`                 | Fabrication Bay | Linking subdirs / `target_link_libraries` | 4 |
-| 12| `cmake/05_the_external_guidance_module`          | Fabrication Bay | `find_package()` + external libs (Eigen) | 4 |
+| 11| `cmake/04_welding_the_subsystem`                 | Fabrication Bay | Propulsion → library (`add_library` + `target_link_libraries`) | 4 |
+| 12| `cmake/05_welding_the_ship`                        | Fabrication Bay | Namespaced libraries + interface propagation | 4 |
 | 13| `cmake/06_the_launch_pad`                        | Fabrication Bay | Packaging / install / advanced config | 4 |
 
 **Design notes (not yet coded, not indexed — build these last):**
@@ -91,7 +91,7 @@ convention is to put the logic in a `_mission_*()` function with *parentheses*
   time the mission is (re-)started — **never** during global GameShell
   initialisation (that's `static.sh`'s job). This is where the mission's
   **C++ component sources** live (e.g. the CombustionChamber `.cxx`/`.h`, or the
-  Eigen-bearing guidance module): regenerated on each restart, which also means
+  FuelTank `.cxx`/`.h`): regenerated on each restart, which also means
   students cannot share a single brute-forced solution — exactly what GameShell
   uses `init.sh` for. Two consequences: because `static.sh` is sourced just
   before it, `init.sh` may depend on the static structure already existing; and
@@ -158,7 +158,7 @@ solution present and (per its own assertion) failing without one.
   by `make` once the prerequisites are declared — the silent under-build (make
   rebuilding nothing when a source changes) being the footgun this mission is
   built around.
-- **`00_the_fabrication_rig`** (The Rig) teaches *why* CMake — the same hand-written Makefile from the Workshop, now too tangled to maintain. The grade is behavioural and runs three checks: the seeded Makefile (no `CMakeLists.txt`) fails configure; a correct out-of-source build produces the `Propeller` executable without cluttering the source tree; and running it prints the assembled ship. Its components (`ShipPart.h`, the eight parts, `IgnitorConfig.h`, `InjectorConfig.h`, `Propeller.cxx`) are reused verbatim from the Workshop, so this mission changes only the build description — exactly the bridge it should be. Both directions are exercised through the real `gsh test` runtime.
+- **`00_the_fabrication_rig`** (The Rig) teaches *why* CMake — the same hand-written Makefile from the Workshop, now too tangled to maintain. The grade is behavioural and runs three checks: the seeded Makefile (no `CMakeLists.txt`) fails configure; a correct out-of-source build produces the `SpecSheet` executable without cluttering the source tree; and running it prints the assembled ship. Its components (`ShipPart.h`, the eight parts, `IgnitorConfig.h`, `InjectorConfig.h`, `Propeller.cxx`) are reused verbatim from the Workshop, so this mission changes only the build description — exactly the bridge it should be. Both directions are exercised through the real `gsh test` runtime.
 - `04_the_scrapping_rule` teaches `.PHONY` targets and `clean`: the student
   declares `.PHONY: clean all` and adds a re-runnable `clean` rule. The grade is
   behavioural (check.sh never reads the Makefile) — it drops a stale file named

@@ -11,7 +11,7 @@ feels like an upgrade rather than a new language.
 
 ## Story beat
 The head fabricator has a Makefile with forty rules and no idea which one builds
-the guidance board. They've mastered `make` — and they know it isn't scaling.
+the ship. They've mastered `make` — and they know it isn't scaling.
 The yard brings in the **Fabrication Rig**: a build-system generator. One
 blueprint, generated build files, any toolchain.
 
