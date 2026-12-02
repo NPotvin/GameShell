@@ -9,6 +9,16 @@
 # nothing leaks.
 
 _mission_init() {
+  # --- shared, deduplicated C++ sources ---
+  # Components are copied from the common bench instead of generated here, so every
+  # mission that ships a part uses byte-identical source. _shipyard_sfile copies a
+  # file from the bench (one level up, in sources/) to its original path.
+  _shipyard_src="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../sources" && pwd)"
+  _shipyard_sfile() {  # _shipyard_sfile <common-relative-path> "<original-dst-path>"
+      local _sy_rel="$2"
+      mkdir -p "$(dirname "$_sy_rel")"
+      cp -f "$_shipyard_src/$1" "$_sy_rel"
+  }
   # The fabrication bay needs a C++ compiler (g++) and the build generator
   # (cmake). If either is missing, cancel the mission with a helpful message: a
   # non-zero return from init.sh cancels it.
@@ -54,381 +64,62 @@ _mission_init() {
   mkdir -p "$base/landing" "$base/crew"
 
   # ---- the shared mounting header every ship part implements ----
-  cat > "$base/ShipPart.h" <<'EOF'
-#ifndef SHIPYARD_SHIP_PART_H
-#define SHIPYARD_SHIP_PART_H
-
-#include <string>
-
-// The mounting interface every ship part implements. str() returns the piece's
-// ASCII-art signature. A new part includes this header, inherits ShipPart, and
-// overrides str(). That is the whole contract: nothing else has to change.
-class ShipPart
-{
-public:
-    virtual ~ShipPart() = default;
-    virtual std::string str() const = 0;
-};
-
-#endif // SHIPYARD_SHIP_PART_H
-EOF
+  _shipyard_sfile shippart/ShipPart.h "$base/ShipPart.h"
 
   # ---- per-component configuration headers (header-only) ----
-  cat > "$base/IgnitorConfig.h" <<'EOF'
-#ifndef SHIPYARD_IGNITOR_CONFIG_H
-#define SHIPYARD_IGNITOR_CONFIG_H
+  _shipyard_sfile shippart/IgnitorConfig.h "$base/IgnitorConfig.h"
 
-// Ignition timing (degrees) for this chamber's ignitor. Header-only: nothing to
-// compile, only to include.
-class IgnitorConfig
-{
-public:
-    int ignitionTiming = 42;
-};
-
-#endif // SHIPYARD_IGNITOR_CONFIG_H
-EOF
-
-  cat > "$base/InjectorConfig.h" <<'EOF'
-#ifndef SHIPYARD_INJECTOR_CONFIG_H
-#define SHIPYARD_INJECTOR_CONFIG_H
-
-// Fuel injection rate (mg per tick) for this tank. Header-only: nothing to
-// compile, only to include.
-class InjectorConfig
-{
-public:
-    int injectionRate = 7;
-};
-
-#endif // SHIPYARD_INJECTOR_CONFIG_H
-EOF
+  _shipyard_sfile shippart/InjectorConfig.h "$base/InjectorConfig.h"
 
   # ---- combustion: the chamber and the burner ----
   # These sit loose on the bench for now; the student files them into
   # propulsion/combustion/.
-  cat > "$base/CombustionChamber.h" <<'EOF'
-#ifndef SHIPYARD_COMBUSTION_CHAMBER_H
-#define SHIPYARD_COMBUSTION_CHAMBER_H
+  _shipyard_sfile shippart/CombustionChamber.h "$base/CombustionChamber.h"
+  _shipyard_sfile shippart/CombustionChamber.cxx "$base/CombustionChamber.cxx"
 
-#include "ShipPart.h"
-#include "IgnitorConfig.h"
-
-class CombustionChamber : public ShipPart
-{
-public:
-    IgnitorConfig ign;
-    std::string str() const override;
-};
-
-#endif // SHIPYARD_COMBUSTION_CHAMBER_H
-EOF
-  cat > "$base/CombustionChamber.cxx" <<'EOF'
-#include "CombustionChamber.h"
-
-std::string CombustionChamber::str() const
-{
-    return "   [ COMBUSTION CHAMBER ]   ";
-}
-EOF
-
-  cat > "$base/Burner.h" <<'EOF'
-#ifndef SHIPYARD_BURNER_H
-#define SHIPYARD_BURNER_H
-
-#include "ShipPart.h"
-
-class Burner : public ShipPart
-{
-public:
-    std::string str() const override;
-};
-
-#endif // SHIPYARD_BURNER_H
-EOF
-  cat > "$base/Burner.cxx" <<'EOF'
-#include "Burner.h"
-
-std::string Burner::str() const
-{
-    return "    ( ~ BURNER ~ )    ";
-}
-EOF
+  _shipyard_sfile shippart/Burner.h "$base/Burner.h"
+  _shipyard_sfile shippart/Burner.cxx "$base/Burner.cxx"
 
   # ---- propellant: the fuel tank ----
   # Loose on the bench; the student files it into propulsion/propellant/.
-  cat > "$base/FuelTank.h" <<'EOF'
-#ifndef SHIPYARD_FUEL_TANK_H
-#define SHIPYARD_FUEL_TANK_H
-
-#include "ShipPart.h"
-#include "InjectorConfig.h"
-
-class FuelTank : public ShipPart
-{
-public:
-    InjectorConfig inj;
-    std::string str() const override;
-};
-
-#endif // SHIPYARD_FUEL_TANK_H
-EOF
-  cat > "$base/FuelTank.cxx" <<'EOF'
-#include "FuelTank.h"
-
-std::string FuelTank::str() const
-{
-    return "  [ FUEL-TANK ]  ";
-}
-EOF
+  _shipyard_sfile shippart/FuelTank.h "$base/FuelTank.h"
+  _shipyard_sfile shippart/FuelTank.cxx "$base/FuelTank.cxx"
 
   # ---- thrust: the strap-on booster ----
   # Loose on the bench; the student files it into propulsion/thrust/.
-  cat > "$base/Booster.h" <<'EOF'
-#ifndef SHIPYARD_BOOSTER_H
-#define SHIPYARD_BOOSTER_H
-
-#include "ShipPart.h"
-
-class Booster : public ShipPart
-{
-public:
-    std::string str() const override;
-};
-
-#endif // SHIPYARD_BOOSTER_H
-EOF
-  cat > "$base/Booster.cxx" <<'EOF'
-#include "Booster.h"
-
-std::string Booster::str() const
-{
-    return "   [ BOOSTER ]   ";
-}
-EOF
+  _shipyard_sfile shippart/Booster.h "$base/Booster.h"
+  _shipyard_sfile shippart/Booster.cxx "$base/Booster.cxx"
 
   # ---- airframe: the nose cone and the fins ----
   # Loose on the bench; the student files them into airframe/.
-  cat > "$base/NoseCone.h" <<'EOF'
-#ifndef SHIPYARD_NOSE_CONE_H
-#define SHIPYARD_NOSE_CONE_H
+  _shipyard_sfile shippart/NoseCone.h "$base/NoseCone.h"
+  _shipyard_sfile shippart/NoseCone.cxx "$base/NoseCone.cxx"
 
-#include "ShipPart.h"
-
-class NoseCone : public ShipPart
-{
-public:
-    std::string str() const override;
-};
-
-#endif // SHIPYARD_NOSE_CONE_H
-EOF
-  cat > "$base/NoseCone.cxx" <<'EOF'
-#include "NoseCone.h"
-
-std::string NoseCone::str() const
-{
-    return "        \\  NOSE CONE  /        ";
-}
-EOF
-
-  cat > "$base/Fins.h" <<'EOF'
-#ifndef SHIPYARD_FINS_H
-#define SHIPYARD_FINS_H
-
-#include "ShipPart.h"
-
-class Fins : public ShipPart
-{
-public:
-    std::string str() const override;
-};
-
-#endif // SHIPYARD_FINS_H
-EOF
-  cat > "$base/Fins.cxx" <<'EOF'
-#include "Fins.h"
-
-std::string Fins::str() const
-{
-    return "   [  FINS  ]   ";
-}
-EOF
+  _shipyard_sfile shippart/Fins.h "$base/Fins.h"
+  _shipyard_sfile shippart/Fins.cxx "$base/Fins.cxx"
 
   # ---- the bought subsystems' parts ----
   # landing legs + parachute ship inside the landing/ subsystem; the cockpit +
   # medbay inside crew/. The vendor wired the first part of each and left the
   # second out -- see the vendor skeleton CMakeLists.txt below.
-  cat > "$base/landing/LandingLegs.h" <<'EOF'
-#ifndef SHIPYARD_LANDING_LEGS_H
-#define SHIPYARD_LANDING_LEGS_H
+  _shipyard_sfile shippart/LandingLegs.h "$base/landing/LandingLegs.h"
+  _shipyard_sfile shippart/LandingLegs.cxx "$base/landing/LandingLegs.cxx"
 
-#include "ShipPart.h"
+  _shipyard_sfile shippart/Parachute.h "$base/landing/Parachute.h"
+  _shipyard_sfile shippart/Parachute.cxx "$base/landing/Parachute.cxx"
 
-class LandingLegs : public ShipPart
-{
-public:
-    std::string str() const override;
-};
+  _shipyard_sfile shippart/Cockpit.h "$base/crew/Cockpit.h"
+  _shipyard_sfile shippart/Cockpit.cxx "$base/crew/Cockpit.cxx"
 
-#endif // SHIPYARD_LANDING_LEGS_H
-EOF
-  cat > "$base/landing/LandingLegs.cxx" <<'EOF'
-#include "LandingLegs.h"
-
-std::string LandingLegs::str() const
-{
-    return "    \\  LEGS  /    ";
-}
-EOF
-
-  cat > "$base/landing/Parachute.h" <<'EOF'
-#ifndef SHIPYARD_PARACHUTE_H
-#define SHIPYARD_PARACHUTE_H
-
-#include "ShipPart.h"
-
-class Parachute : public ShipPart
-{
-public:
-    std::string str() const override;
-};
-
-#endif // SHIPYARD_PARACHUTE_H
-EOF
-  cat > "$base/landing/Parachute.cxx" <<'EOF'
-#include "Parachute.h"
-
-std::string Parachute::str() const
-{
-    return "    ( PARACHUTE )    ";
-}
-EOF
-
-  cat > "$base/crew/Cockpit.h" <<'EOF'
-#ifndef SHIPYARD_COCKPIT_H
-#define SHIPYARD_COCKPIT_H
-
-#include "ShipPart.h"
-
-class Cockpit : public ShipPart
-{
-public:
-    std::string str() const override;
-};
-
-#endif // SHIPYARD_COCKPIT_H
-EOF
-  cat > "$base/crew/Cockpit.cxx" <<'EOF'
-#include "Cockpit.h"
-
-std::string Cockpit::str() const
-{
-    return "      [ COCKPIT ]      ";
-}
-EOF
-
-  cat > "$base/crew/Medbay.h" <<'EOF'
-#ifndef SHIPYARD_MEDBAY_H
-#define SHIPYARD_MEDBAY_H
-
-#include "ShipPart.h"
-
-class Medbay : public ShipPart
-{
-public:
-    std::string str() const override;
-};
-
-#endif // SHIPYARD_MEDBAY_H
-EOF
-  cat > "$base/crew/Medbay.cxx" <<'EOF'
-#include "Medbay.h"
-
-std::string Medbay::str() const
-{
-    return "   [ MEDBAY ]   ";
-}
-EOF
+  _shipyard_sfile shippart/Medbay.h "$base/crew/Medbay.h"
+  _shipyard_sfile shippart/Medbay.cxx "$base/crew/Medbay.cxx"
 
   # ---- the entry program: the single main() that assembles the whole ship ----
   # It instantiates every part on the bench (all ten) and prints the vessel.
   # Each part is its own class with a str() returning its ASCII-art signature.
   # This program is the assembly: it links the compiled parts together and forges
   # the ship. It is complete -- the student does not write it.
-  cat > "$base/Propeller.cxx" <<'EOF'
-// Propeller.cxx -- the entry program of the crewed ship.
-//
-// It assembles every ship part into one vessel and prints it. Each part is its
-// own class with a str() method returning its ASCII-art signature. This program
-// is the assembly: it links the compiled parts together and forges the ship. It
-// is complete -- the student does not write it.
-
-#include "propulsion/combustion/CombustionChamber.h"
-#include "propulsion/propellant/FuelTank.h"
-#include "propulsion/combustion/Burner.h"
-#include "airframe/NoseCone.h"
-#include "airframe/Fins.h"
-#include "propulsion/thrust/Booster.h"
-#include "landing/LandingLegs.h"
-#include "crew/Cockpit.h"
-#include "landing/Parachute.h"
-#include "crew/Medbay.h"
-#include <iostream>
-#include <string>
-#include <vector>
-
-// Centre a line inside a fixed-width canvas.
-static std::string centre(const std::string& line, int width)
-{
-    int pad = width - (int)line.size();
-    if (pad < 0)
-        pad = 0;
-    int left = pad / 2;
-    return std::string(left, ' ') + line + std::string(pad - left, ' ');
-}
-
-int main()
-{
-    // One instance of every part. Each is a ShipPart (it overrides str()).
-    CombustionChamber chamber;
-    FuelTank tank;
-    Burner burner;
-    NoseCone nose;
-    Fins fins;
-    Booster booster;
-    LandingLegs legs;
-    Cockpit cockpit;
-    Parachute chute;
-    Medbay medbay;
-
-    const std::vector<std::string> labels =
-        {"fuel tank", "combustion chamber", "burner", "nose cone",
-         "fins", "boosters", "landing legs", "cockpit",
-         "parachute", "medbay"};
-    const std::vector<std::string> art =
-        {tank.str(), chamber.str(), burner.str(), nose.str(),
-         fins.str(), booster.str(), legs.str(), cockpit.str(),
-         chute.str(), medbay.str()};
-
-    // One canvas wide enough for the widest part.
-    int width = 0;
-    for (const auto& line : art)
-        if ((int)line.size() > width)
-            width = (int)line.size();
-
-    std::cout << "          .: H.M.S. SPEC SHEET :.\n\n";
-
-    for (size_t i = 0; i < art.size(); ++i)
-    {
-        std::cout << "          <<" << labels[i] << " >>\n";
-        std::cout << "         " << centre(art[i], width) << "\n";
-    }
-
-    std::cout << "\n          ten parts, one ship.\n";
-    return 0;
-}
-EOF
+  _shipyard_sfile shippart/Propeller.cxx "$base/Propeller.cxx"
 
   # ---- the bought subsystems' vendor skeletons ----
   # A bought subsystem ships with its own CMakeLists.txt that contributes its

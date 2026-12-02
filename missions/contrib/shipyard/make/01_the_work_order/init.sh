@@ -6,6 +6,16 @@
 # subshell function so nothing leaks into the surrounding shell.
 
 _mission_init() {
+  # --- shared, deduplicated C++ sources ---
+  # Components are copied from the common bench instead of generated here, so every
+  # mission that ships a part uses byte-identical source. _shipyard_sfile copies a
+  # file from the bench (one level up, in sources/) to its original path.
+  _shipyard_src="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../sources" && pwd)"
+  _shipyard_sfile() {  # _shipyard_sfile <common-relative-path> "<original-dst-path>"
+      local _sy_rel="$2"
+      mkdir -p "$(dirname "$_sy_rel")"
+      cp -f "$_shipyard_src/$1" "$_sy_rel"
+  }
   # The fabrication line needs a C++ compiler. If it is missing, cancel the
   # mission with a helpful message: a non-zero return from init.sh cancels it.
   if ! command -v g++ >/dev/null 2>&1
@@ -34,44 +44,13 @@ _mission_init() {
   rm -f -- "$header" "$source" "$program" "$makefile"
 
   # ---- the combustion chamber component: header ----
-  cat > "$header" <<'EOF'
-#ifndef SHIPYARD_COMBUSTION_CHAMBER_H
-#define SHIPYARD_COMBUSTION_CHAMBER_H
-
-#include <string>
-
-// A single ship component. str() returns the piece's ASCII-art signature.
-class CombustionChamber
-{
-public:
-    std::string str() const;
-};
-
-#endif // SHIPYARD_COMBUSTION_CHAMBER_H
-EOF
+  _shipyard_sfile standalone/CombustionChamber.h "$header"
 
   # ---- the combustion chamber component: implementation ----
-  cat > "$source" <<'EOF'
-#include "CombustionChamber.h"
-
-std::string CombustionChamber::str() const
-{
-    return "\n    .-=-.\n   /     \\\n  |  o o  |\n   \\     /\n    '-=-'\n";
-}
-EOF
+  _shipyard_sfile standalone/CombustionChamber.cxx "$source"
 
   # ---- the entry point that prints the component ----
-  cat > "$program" <<'EOF'
-#include "CombustionChamber.h"
-#include <iostream>
-
-int main()
-{
-    CombustionChamber chamber;
-    std::cout << chamber.str() << std::endl;
-    return 0;
-}
-EOF
+  _shipyard_sfile standalone/main.cxx "$program"
 
   # ---- the fabricator's instruction sheet (the student writes the rule) ----
   # Seeded with only a TODO comment: with no rule in place, "make" builds

@@ -13,6 +13,16 @@
 # no prerequisites, so make does not track its source.
 
 _mission_init() {
+  # --- shared, deduplicated C++ sources ---
+  # Components are copied from the common bench instead of generated here, so every
+  # mission that ships a part uses byte-identical source. _shipyard_sfile copies a
+  # file from the bench (one level up, in sources/) to its original path.
+  _shipyard_src="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../sources" && pwd)"
+  _shipyard_sfile() {  # _shipyard_sfile <common-relative-path> "<original-dst-path>"
+      local _sy_rel="$2"
+      mkdir -p "$(dirname "$_sy_rel")"
+      cp -f "$_shipyard_src/$1" "$_sy_rel"
+  }
   # The fabrication line needs a C++ compiler and the fabricator (make). If
   # either is missing, cancel the mission with a helpful message: a non-zero
   # return from init.sh cancels it.
@@ -58,178 +68,32 @@ _mission_init() {
            "$propeller" "$makefile"
 
   # ---- combustion chamber (header) ----
-  cat > "$chamber_h" <<'EOF'
-#ifndef SHIPYARD_COMBUSTION_CHAMBER_H
-#define SHIPYARD_COMBUSTION_CHAMBER_H
-
-#include <string>
-
-// A ship component. str() returns the piece's ASCII-art signature.
-class CombustionChamber
-{
-public:
-    std::string str() const;
-};
-
-#endif // SHIPYARD_COMBUSTION_CHAMBER_H
-EOF
+  _shipyard_sfile standalone/CombustionChamber.h "$chamber_h"
 
   # ---- combustion chamber (implementation, the version installed on the bench) ----
-  cat > "$chamber_cxx" <<'EOF'
-#include "CombustionChamber.h"
-
-std::string CombustionChamber::str() const
-{
-    return "    .-====-.    ";
-}
-EOF
+  _shipyard_sfile standalone/CombustionChamber.cxx "$chamber_cxx"
 
   # ---- the updated combustion chamber waiting on the bench (bigger flame) ----
-  cat > "$chamber_new" <<'EOF'
-#include "CombustionChamber.h"
-
-std::string CombustionChamber::str() const
-{
-    return "    .-==========-.    ";
-}
-EOF
+  _shipyard_sfile standalone/CombustionChamber_new.cxx "$chamber_new"
 
   # ---- fuel tank (already on the bench) ----
-  cat > "$tank_h" <<'EOF'
-#ifndef SHIPYARD_FUEL_TANK_H
-#define SHIPYARD_FUEL_TANK_H
+  _shipyard_sfile standalone/FuelTank.h "$tank_h"
 
-#include <string>
-
-// A ship component. str() returns the piece's ASCII-art signature.
-class FuelTank
-{
-public:
-    std::string str() const;
-};
-
-#endif // SHIPYARD_FUEL_TANK_H
-EOF
-
-  cat > "$tank_cxx" <<'EOF'
-#include "FuelTank.h"
-
-std::string FuelTank::str() const
-{
-    return "   [ FUEL-TANK ]  ";
-}
-EOF
+  _shipyard_sfile standalone/FuelTank.cxx "$tank_cxx"
 
   # ---- burner (already on the bench) ----
-  cat > "$burner_h" <<'EOF'
-#ifndef SHIPYARD_BURNER_H
-#define SHIPYARD_BURNER_H
+  _shipyard_sfile standalone/Burner.h "$burner_h"
 
-#include <string>
-
-// A ship component. str() returns the piece's ASCII-art signature.
-class Burner
-{
-public:
-    std::string str() const;
-};
-
-#endif // SHIPYARD_BURNER_H
-EOF
-
-  cat > "$burner_cxx" <<'EOF'
-#include "Burner.h"
-
-std::string Burner::str() const
-{
-    return "    (~ FLAME ~)   ";
-}
-EOF
+  _shipyard_sfile standalone/Burner.cxx "$burner_cxx"
 
   # ---- the updated burner waiting on the bench (bigger flame) ----
-  cat > "$burner_new" <<'EOF'
-#include "Burner.h"
-
-std::string Burner::str() const
-{
-    return "   ( ~ ** SUPER FLAME ** ~ )  ";
-}
-EOF
+  _shipyard_sfile standalone/Burner_new.cxx "$burner_new"
 
   # ---- the propeller: assembly code, already on the bench ----
   # The base rocket is the single program of this mission. It links the three
   # components together and forges the base rocket by printing their art. It is
   # complete -- your job is to wire it into the fabricator, not to write it.
-  cat > "$propeller" <<'EOF'
-// Propeller.cxx -- the base rocket.
-//
-// The base rocket is the assembly of three components: the combustion chamber,
-// the fuel tank and the burner. Each component is its own piece of code with an
-// str() method that returns its ASCII-art signature. This program is the
-// assembly: it links the three components together and prints their art joined
-// into a single propeller -- the base rocket of the ship.
-
-#include "CombustionChamber.h"
-#include "FuelTank.h"
-#include "Burner.h"
-#include <iostream>
-#include <string>
-#include <vector>
-
-// Centre a line inside a fixed-width canvas.
-static std::string centre(const std::string& line, int width)
-{
-    int pad = width - (int)line.size();
-    if (pad < 0)
-        pad = 0;
-    int left = pad / 2;
-    return std::string(left, ' ') + line + std::string(pad - left, ' ');
-}
-
-int main()
-{
-    CombustionChamber chamber;
-    FuelTank tank;
-    Burner burner;
-
-    const std::vector<std::string> art = {tank.str(), chamber.str(), burner.str()};
-
-    // One canvas width for the whole propeller.
-    int width = 24;
-    for (const auto& line : art)
-        if ((int)line.size() > width)
-            width = (int)line.size();
-
-    std::cout << "        .: BASE ROCKET / PROPELLER :.\n\n";
-
-    // Print a labelled block of art, centred on the shaft.
-    auto blade = [&](const char* label, const std::string& piece)
-    {
-        std::cout << "          << " << label << " >>\n";
-        std::cout << "         " << centre(piece, width) << "\n";
-    };
-
-    // Top shaft + the fuel tank (top component).
-    std::cout << "                ||\n";
-    blade("fuel tank", tank.str());
-
-    // Hub connector.
-    std::cout << "             _||_\n";
-
-    // The combustion chamber is the hub, dead centre.
-    std::cout << "          .-'||'-.\n";
-    blade("combustion chamber", chamber.str());
-    std::cout << "          '-.||-\n";
-
-    // Bottom connector + the burner (bottom component).
-    std::cout << "             _||_\n";
-    blade("burner", burner.str());
-    std::cout << "                ||\n\n";
-
-    std::cout << "        three components, one propeller.\n";
-    return 0;
-}
-EOF
+  _shipyard_sfile standalone/Propeller.cxx "$propeller"
 
   # ---- the fabricator's instruction sheet (the student fixes it) ----
   # This is the Mission-02 propeller build with ONE break: the CombustionChamber.o
