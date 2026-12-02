@@ -54,9 +54,9 @@ Play top-to-bottom. Each region is a self-contained skill arc.
 | 7 | `transition/00_the_fabrication_rig`              | The Rig    | Why CMake; configure a build   | 3 |
 | 8 | `cmake/01_first_blueprint`                       | Fabrication Bay | Minimal `CMakeLists.txt`   | 3 |
 | 9 | `cmake/02_the_production_standard`               | Fabrication Bay | Compiler standards / conventions | 6 |
-| 10| `cmake/03_the_subsystem_workshop`                | Fabrication Bay | `add_subdirectory()` sub-projects | 4 |
+| 10| `cmake/03_the_subsystem_workshop`                | Fabrication Bay | `add_subdirectory()` sub-projects | 5 |
 | 11| `cmake/04_welding_the_subsystem`                 | Fabrication Bay | Propulsion → library (`add_library` + `target_link_libraries`) | 4 |
-| 12| `cmake/05_welding_the_ship`                        | Fabrication Bay | Namespaced libraries + interface propagation | 4 |
+| 12| `cmake/05_welding_the_ship`                        | Fabrication Bay | Namespaced libraries + interface propagation | 5 |
 | 13| `cmake/06_the_launch_pad`                        | Fabrication Bay | Packaging / install / advanced config | 4 |
 
 **Design notes (not yet coded, not indexed — build these last):**
