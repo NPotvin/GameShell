@@ -22,16 +22,25 @@ the same warnings, the same output, every time — for the ship.
 
 ## Deliverable
 - A `CMakeLists.txt` that pins the C++ standard, turns on warnings, and places
-  the ship's artifacts in a standard location — all portable across toolchains.
+  the ship's artifacts in the standard location `build/bin/` — all portable
+  across toolchains.
 
 ## Validation (check.sh / test.sh)
-- **Test 1:** no standard pin → builds with an implementation default → grader
-  fails (e.g. uses a C++17 feature that a lower default rejects).
+- **Test 1:** the standard is pinned. The grader checks that `CMakeLists.txt`
+  declares the standard (`CMAKE_CXX_STANDARD 17`, or 20/23) **and**
+  `CMAKE_CXX_STANDARD_REQUIRED ON`. This is verified by inspection, not by
+  behaviour: on GCC 11+ the compiler default is already C++17, so a student who
+  leaves the standard unpinned still compiles -- behaviour cannot tell a real pin
+  from a lucky default. The pin's effect only surfaces on an older toolchain, so
+  its presence is the criterion here. `CMAKE_CXX_STANDARD_REQUIRED ON` is graded
+  too: without it the standard is advisory and silently ignored wherever the
+  default is lower.
 - **Test 2:** standard + warnings set → builds clean with warnings enabled,
   artifact in the standard location → grader passes.
 - **Test 3:** a warning-inducing construct is actually surfaced (warnings on) →
   grader passes.
-- **Test 4:** output lands where the standard dictates → grader passes.
+- **Test 4:** output lands in `build/bin/`, the location dictated by
+  `CMAKE_RUNTIME_OUTPUT_DIRECTORY` → grader passes.
 - `test.sh` asserts both directions.
 
 ## Implementation plan
@@ -48,10 +57,17 @@ the same warnings, the same output, every time — for the ship.
   via `gsh check`. Not part of the student play path; not shipped in the
   distribution archives.
 
-## Open questions for Nick
-- The specific C++ standard (17 vs 20) and warning set.
-- Where the "standard output layout" should be (bin/ next to source? a
-  dedicated build dir?).
+## Resolved for Nick
+- **C++ standard:** 17. Chosen for portability across the yard's toolchains
+  (GCC 7+/Clang 5+), not for features -- C++20 would tighten the toolchain bar
+  for no gain on a ship build.
+- **Warning set:** `-Wall -Wextra` (with `-Wpedantic` optional). Surfaced via
+  `target_compile_options(...)` on the target, or a directory property for the
+  whole project -- either is acceptable.
+- **Output layout:** `build/bin/`, set with
+  `set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")`. Keeps output
+  out of the source tree and portable across generators; the artifact is
+  therefore `build/bin/SpecSheet`.
 
 > Design intent — confirm with Nick. The precise acceptance criteria above are my
 > reconstruction of "production standard"; the exact features (warnings vs
