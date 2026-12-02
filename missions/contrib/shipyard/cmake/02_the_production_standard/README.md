@@ -76,6 +76,7 @@ The grade inspects the `CMakeLists.txt` and then checks the build, in this order
   out of the source tree and portable across generators; the artifact is
   therefore `build/bin/SpecSheet`.
 
-> Design intent — confirm with Nick. The precise acceptance criteria above are my
-> reconstruction of "production standard"; the exact features (warnings vs
-> install layout vs import targets) should be nailed down before coding.
+> **Resolved for Nick (2026-12-02).** The acceptance criteria above are locked in:
+> pin the C++ standard (17, `REQUIRED ON`), enable `-Wall -Wextra`, and place the
+> ship's artifacts in `build/bin/`. No install targets or import targets this
+> mission. `goal.txt` teaches exactly these three standards.

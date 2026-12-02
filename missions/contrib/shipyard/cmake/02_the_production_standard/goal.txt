@@ -1,0 +1,93 @@
+The Production Standard
+=======================
+
+The First Blueprint flew in the lab. One `CMakeLists.txt`, one executable, and
+the ship assembled itself on the only machine the yard happened to have.
+
+But a blueprint that works in the lab is not a production standard. Different
+fabricators have different toolchains. On a new box the compiler already
+defaults to C++17, so an *unpinned* standard looks perfectly fine -- until the
+same ship is built on an older toolchain that quietly compiles it as C++11. Bugs
+you never tested for come home in the cargo hold.
+
+A production standard is a `CMakeLists.txt` that behaves the same on every
+machine in the yard, not just on the demo box. This mission adds three.
+
+The three standards
+===================
+
+1. Pin the C++ standard, and require it.
+
+       set(CMAKE_CXX_STANDARD 17)
+       set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+   The first names the standard; the second makes it *enforced*. Without the
+   second, the standard is a suggestion the compiler ignores wherever its own
+   default is lower.
+
+2. Turn the warnings on.
+
+       add_compile_options(-Wall -Wextra)
+
+   A build that compiles clean is not a clean build. `-Wall` and `-Wextra` shout
+   about every unused variable, every narrowing conversion, every footgun the
+   compiler noticed. You want to hear them now, in the yard -- not from a
+   customer's crash log.
+
+3. Standardize the output location.
+
+       set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+
+   Left alone, each generator scatters its artifacts wherever it likes. Point them
+   all at `build/bin/` so the fabrication line always knows where the ship lands.
+
+Why "production standard"
+=========================
+
+Because none of this is about features. It is about *reproducibility*: the same
+standard, the same warnings, the same output, every time -- for the ship. A
+blueprint forges a piece. A standard forges a shipyard.
+
+The bench before you
+====================
+
+Already on the bench: the complete ship -- `Propeller.cxx` and the eight
+components -- and a `CMakeLists.txt` stub carrying a `# TODO`. This stub builds
+the ship on the demo machine only: the standard is unpinned, the warnings are
+off, and the artifact lands wherever CMake feels like putting it.
+
+Your job is to turn the stub into a production standard. You edit only the
+`CMakeLists.txt`; the seeded sources are fixed.
+
+Your task
+=========
+
+Fill in the stub `CMakeLists.txt` on the bench so that:
+
+    1. the C++ standard is pinned to a modern version and required (not merely
+       suggested), and
+    2. the warnings `-Wall` and `-Wextra` are turned on, and
+    3. the ship's artifacts are laid down in `build/bin/`.
+
+Then configure and build it out-of-source, exactly as in the First Blueprint:
+
+    cmake -S . -B build
+    cmake --build build
+
+When you are done, the fabrication line has forged `build/bin/SpecSheet` -- the
+standard holds, the warnings are on, and the ship sits in the standard location.
+
+Useful commands
+===============
+
+cmake -S . -B build
+    Configure the project: read the blueprint, generate build files in build/.
+
+cmake --build build
+    Build everything the blueprint describes.
+
+ls build/bin
+    List what the fabrication line produced.
+
+./build/bin/SpecSheet
+    Run the piece the line just forged.
