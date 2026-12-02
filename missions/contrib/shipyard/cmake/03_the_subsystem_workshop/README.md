@@ -80,6 +80,34 @@ engine), which is why `propulsion/` is the one subsystem with its own nested
 blueprint — it is the "more interesting" branch of the tree. `propellant/` is the
 fuel storage + injection (`InjectorConfig`), `thrust/` is the booster.
 
+## Mechanics (the bits that trip people up)
+
+- **The shared interface is at the root.** `ShipPart.h` lives at `$GSH_HOME/` and
+  every part — in any subdirectory — `#include`s it. A subdirectory's parts do not
+  automatically see the source root, so the top `CMakeLists.txt` must put it on the
+  include path:
+  ```cmake
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+  ```
+- **`SHIP_SOURCES` accumulates locally, propagates once.** In each `CMakeLists.txt`
+  list the parts, then push the whole list up one level with `PARENT_SCOPE`:
+  ```cmake
+  set(SHIP_SOURCES "${SHIP_SOURCES};${CMAKE_CURRENT_SOURCE_DIR}/CombustionChamber.cxx")
+  set(SHIP_SOURCES "${SHIP_SOURCES};${CMAKE_CURRENT_SOURCE_DIR}/Burner.cxx")
+  set(SHIP_SOURCES "${SHIP_SOURCES}" PARENT_SCOPE)
+  ```
+  `PARENT_SCOPE` *replaces* the parent's variable with what the child sees; it does
+  not append to it. Two `set(... PARENT_SCOPE)` calls in the same file therefore do
+  not add up — the second overwrites the first. To contribute several parts, gather
+  them locally and propagate the whole list once (as above), or make one call with
+  every part. This is the directory-local vs. global-scope lesson in miniature.
+- **Nesting re-propagates.** `propulsion/` lists no parts itself; its three
+  sub-subsystems each propagate into `propulsion/`, and `propulsion/` re-propagates
+  its gathered list into the root. The root never names a sub-subsystem directly.
+- **`Propeller.cxx` is not edited.** It `#include`s the parts by their *relative*
+  paths (`propulsion/combustion/CombustionChamber.h`, …) because the parts are filed
+  into subdirectories. Keep those includes when you decompose.
+
 Namespacing (`propulsion::propulsion`, …) is **not** a mission 03 skill — there are
 no targets yet. It belongs to mission 05, where every subsystem becomes a namespaced
 library and the parent links them.
@@ -90,7 +118,7 @@ library and the parent links them.
 - Each sub-directory is an independent sub-project that owns its sources; the root
   never lists them individually.
 - Directory-local vs. global scope (`set(... CACHE)` leaks across sub-projects — the
-  the reason mission 04 introduces real targets).
+  reason mission 04 introduces real targets).
 - Buying a subsystem (it ships with a blueprint) vs building one from scratch — both
   are wired into the top build the same way.
 
@@ -149,7 +177,7 @@ inspects what the tree produces.
 ## Resolved for Nick
 - **Scope — decomposition only.** Mission 03 wires sub-projects together with
   `add_subdirectory()` and compiles the ship from the parts they contribute. No
-  No libraries and no `target_link_libraries`: those are mission 04 (propulsion →
+  libraries and no `target_link_libraries`: those are mission 04 (propulsion →
   library). Namespacing (`propulsion::propulsion`, …) is therefore a mission 05 skill
   and is not graded here.
 - **Subsystem grouping — four.** `propulsion` (nested: `combustion`, `propellant`,
