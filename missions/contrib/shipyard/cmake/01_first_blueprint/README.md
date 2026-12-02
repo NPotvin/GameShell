@@ -28,7 +28,7 @@ headers); this mission only adds the CMake that builds it.
   `add_executable()`) → configure/build succeeds but defines no target → the
   executable artifact is missing → grader fails.
 - **Test 2:** correct minimal `CMakeLists.txt` → configure + build → the
-  product of the build — the executable `Propeller` — exists → grader passes.
+  product of the build — the executable `SpecSheet` — exists → grader passes.
   The student edits only the build file, never the (fixed, seeded) sources, so a
   present artifact is both necessary and sufficient: any incomplete or wrong
   target fails the link. What the binary prints is not graded.
@@ -47,7 +47,7 @@ headers); this mission only adds the CMake that builds it.
   verified non-empty and intended — see the world README's init.sh `rm`-safety
   rule), then write them. Not the "seed only if absent" `static.sh` guard.
 - `check.sh`: `cmake -S . -B build && cmake --build build`; assert the product of
-  the build — the executable artifact (e.g. `build/Propeller`) — exists. The
+  the build — the executable artifact (e.g. `build/SpecSheet`) — exists. The
   grade is the artifact's existence: the student only edits `CMakeLists.txt`, so a
   present artifact is sufficient. Nothing about what the binary prints is checked.
 - `test.sh`: self-verify against stub vs reference solution.

@@ -1,0 +1,84 @@
+The First Blueprint
+===================
+
+You just walked out of the Fabrication Rig carrying a whole ship: Propeller.cxx
+assembling eight parts, all forged by a bloated hand-written Makefile in which
+every part has its own rule. It works -- but it does not scale. Add a part and
+you hand-edit that Makefile in a dozen places.
+
+Time to describe that *same ship* in CMake.
+
+What CMake is
+=============
+
+CMake is a *build generator*. You do not write build files by hand. Instead you
+describe the ship in one file -- a ``CMakeLists.txt`` -- and CMake *generates* the
+build files the fabrication line (make, Ninja, ...) actually runs.
+
+Two lines describe the ship:
+
+    project(SpecSheet LANGUAGES CXX)
+
+This declares the project: the ship's name and the language it is written in
+(``CXX`` is C++).
+
+    add_executable(SpecSheet <sources...>)
+
+This names the executable the line will forge, and lists every source it is made
+from -- the entry program plus each ship part.
+
+The bench before you already holds the complete ship: ``Propeller.cxx`` and the
+eight components. What is missing is the blueprint. A stub ``CMakeLists.txt``
+(carries a ``# TODO``) is on the bench -- it has no ``project()`` and no
+``add_executable()``, so a build against it forges nothing. Your job is to fill
+it in.
+
+The out-of-source workflow
+==========================
+
+CMake separates the *description* (your source tree) from the *build* (a
+generated tree). Always build in a separate ``build`` directory -- this keeps the
+source root clean and lets you rebuild at any time.
+
+    cmake -S . -B build
+
+Configure. Reads ``CMakeLists.txt`` (``-S .``) and generates build files into
+``build`` (``-B build``).
+
+    cmake --build build
+
+Compile and link. Produces the executable inside ``build``.
+
+    ./build/SpecSheet
+
+Run the piece the line just forged.
+
+Your task
+=========
+
+Fill in the stub ``CMakeLists.txt`` on the bench so that:
+
+    1. ``project(SpecSheet LANGUAGES CXX)`` declares the ship, and
+    2. ``add_executable(SpecSheet ...)`` lists *every* source: ``Propeller.cxx``
+       plus ``CombustionChamber.cxx``, ``FuelTank.cxx``, ``Burner.cxx``,
+       ``NoseCone.cxx``, ``Fins.cxx``, ``Booster.cxx``, ``LandingLegs.cxx``, and
+       ``Cockpit.cxx``.
+
+Then configure and build it out-of-source (``cmake -S . -B build``). When you are
+done, the line has forged ``build/SpecSheet`` -- the executable exists, and the
+whole ship is complete.
+
+Useful commands
+===============
+
+cmake -S . -B build
+    Configure the project: read the blueprint, generate build files in build/.
+
+cmake --build build
+    Build everything the blueprint describes.
+
+ls build
+    List what the fabrication line produced.
+
+./build/SpecSheet
+    Run the piece the line just forged.
