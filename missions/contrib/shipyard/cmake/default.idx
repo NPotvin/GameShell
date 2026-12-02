@@ -3,10 +3,11 @@
 # Only coded, self-verified missions are indexed: each mission's test.sh proves
 # the grade fails on the seeded CMakeLists.txt and passes on a correct solution.
 #
-# 06_the_launch_pad and 07_the_shake_test are design notes
-# (README only) and will be indexed once they carry a check.sh.
+# 07_the_shake_test is a design note (README only) and will be indexed once it
+# carries a check.sh.
 01_first_blueprint
 02_the_production_standard
 03_the_subsystem_workshop
 04_welding_the_subsystem
 05_welding_the_ship
+06_the_launch_pad

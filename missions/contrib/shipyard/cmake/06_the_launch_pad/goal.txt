@@ -1,0 +1,33 @@
+The ship is built and runs. Now make it launch-ready.
+
+The whole ship is welded -- every subsystem is a namespaced static library, linked
+into the ship by its qualified name. But right now it only lives in the build
+directory. To ship it, the finished product has to be installed: placed under an
+install prefix so it can be handed off and run anywhere.
+
+Add install() rules to the root CMakeLists.txt:
+
+  install(TARGETS SpecSheet propulsion airframe landing crew
+    RUNTIME DESTINATION bin
+    ARCHIVE DESTINATION lib)
+
+This one rule covers everything:
+  - SpecSheet, the executable, goes to <prefix>/bin (RUNTIME).
+  - The four static libraries (libpropulsion.a, libairframe.a, ...) go to
+    <prefix>/lib (ARCHIVE).
+
+Use relative DESTINATIONs (bin, lib), not absolute paths. A relative destination is
+resolved against CMAKE_INSTALL_PREFIX at install time, so the same build installs
+anywhere you point it:
+
+  cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/where/to/ship
+  cmake --build build
+  cmake --install build
+
+Verify it:
+
+  cmake --install build --prefix /tmp/shipcheck
+  /tmp/shipcheck/bin/SpecSheet        # the installed ship runs
+
+When every artifact is installed under the prefix and the installed ship runs, the
+ship is launch-ready.

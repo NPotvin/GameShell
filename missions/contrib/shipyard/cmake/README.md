@@ -57,6 +57,6 @@ state, so it always lives in `init.sh`, never `static.sh`. See the world
 | `02_the_production_standard` | Standardize the build (C++ standard, warnings, output layout) | **Coded & self-verified — `test.sh` self-verifies both directions; the reference forges `build/bin/SpecSheet`.** |
 | `03_the_subsystem_workshop` | `add_subdirectory()` sub-projects | **Coded & self-verified — `test.sh` self-verifies both directions; the reference forges `build/bin/SpecSheet` with all ten parts across the four sub-projects.** |
 | `04_welding_the_subsystem` | `add_library()` + `target_link_libraries()` (propulsion) | **Coded & self-verified — `test.sh` self-verifies both directions; the reference forges `build/bin/SpecSheet` with propulsion a static library welded in by namespaced target.** |
-| `05_welding_the_ship` | Namespaced libraries + interface propagation | **Design note — not yet coded.** |
-| `06_the_launch_pad` | Packaging / install | **Design note — not yet coded.** |
+| `05_welding_the_ship` | Namespaced libraries + interface propagation | **Coded & self-verified — `test.sh` self-verifies both directions; the reference welds every subsystem into SpecSheet by qualified name.** |
+| `06_the_launch_pad` | Packaging / install (plain `install(TARGETS)`) | **Coded & self-verified — `test.sh` self-verifies both directions; the reference installs the ship and its libraries and honors `CMAKE_INSTALL_PREFIX`.** |
 | `07_the_shake_test` | `enable_testing()` / `add_test()` / `ctest` | **Design note — build last, not yet coded.** |

@@ -205,10 +205,13 @@ solution present and (per its own assertion) failing without one.
 - **Coded & self-verified:** `cmake/03_the_subsystem_workshop` (decompose into
   sub-projects) and `cmake/04_welding_the_subsystem` (propulsion turned into a
   static library and welded into the ship via `add_library()` +
-  `target_link_libraries()`) now carry a self-verifying `test.sh`.
+  `target_link_libraries()`) carry a self-verifying `test.sh`. `cmake/05_welding_the_ship`
+  (every subsystem a namespaced static library, all welded into SpecSheet by
+  qualified names) and `cmake/06_the_launch_pad` (plain `install(TARGETS)` -- the
+  ship and its static libraries install under the prefix, honoring
+  `CMAKE_INSTALL_PREFIX`) do too.
 - **Design notes / pending:** the rest of the **Fabrication Bay (cmake)** arc —
-  `cmake/05_welding_the_ship` through `cmake/06_the_launch_pad` — remains
-  design-only, not coded; so is `cmake/07_the_shake_test` and
+  `cmake/07_the_shake_test` -- remains design-only, not coded; so is
   `final/00_launch_the_starship`, and the entire `final/` region is currently
   un-indexed from the top-level index.
 
