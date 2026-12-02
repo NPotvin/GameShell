@@ -24,23 +24,32 @@ headers); this mission only adds the CMake that builds it.
 - `CMakeLists.txt` with `project()` + `add_executable()` for the ship.
 
 ## Validation (check.sh / test.sh)
-- **Test 1:** no `CMakeLists.txt` → `cmake` configure fails → grader fails.
+- **Test 1:** stub `CMakeLists.txt` (empty, with a `# TODO` note, no `project()`/
+  `add_executable()`) → configure/build succeeds but defines no target → the
+  executable artifact is missing → grader fails.
 - **Test 2:** correct minimal `CMakeLists.txt` → configure + build → the
-  executable exists and runs, printing the assembled ship → grader passes.
+  product of the build — the executable `Propeller` — exists → grader passes.
+  The student edits only the build file, never the (fixed, seeded) sources, so a
+  present artifact is both necessary and sufficient: any incomplete or wrong
+  target fails the link. What the binary prints is not graded.
 - **Test 3:** `add_executable()` missing its source (or wrong target name) →
-  configure/build fails → grader fails.
+  build fails → grader fails.
 - `test.sh` asserts the fail/pass directions.
 
 ## Implementation plan
 - `static.sh`: creates the world directory only (`mkdir -p "$GSH_HOME"`).
 - `init.sh`: regenerate the bench — seed the **ship's real sources** (the eight
   parts, `ShipPart.h`, `IgnitorConfig.h`, `InjectorConfig.h`, and
-  `Propeller.cxx`) — NOT a generic `component.cxx`. This is the dynamic content,
-  so it is regenerated on every restart: `rm -f` the files first (only on a path
+  `Propeller.cxx`) — NOT a generic `component.cxx` — plus an **empty
+  `CMakeLists.txt` carrying a `# TODO` note** (the student's starting point: they
+  fill it in, they don't create it from scratch). This is the dynamic content, so
+  it is regenerated on every restart: `rm -f` the files first (only on a path
   verified non-empty and intended — see the world README's init.sh `rm`-safety
   rule), then write them. Not the "seed only if absent" `static.sh` guard.
-- `check.sh`: `cmake -S . -B build && cmake --build build`; assert the executable
-  exists and its output matches the assembled ship.
+- `check.sh`: `cmake -S . -B build && cmake --build build`; assert the product of
+  the build — the executable artifact (e.g. `build/Propeller`) — exists. The
+  grade is the artifact's existence: the student only edits `CMakeLists.txt`, so a
+  present artifact is sufficient. Nothing about what the binary prints is checked.
 - `test.sh`: self-verify against stub vs reference solution.
 - `clean.sh`: `rm -rf build` and restore the seed.
 - `auto.sh`: development aid — auto-completes the mission by writing the
@@ -49,9 +58,14 @@ headers); this mission only adds the CMake that builds it.
   distribution archives.
 
 ## Open questions for Nick
-- The exact expected ship output to assert (the assembled `Propeller` art).
-- Whether to also seed a stub `CMakeLists.txt` (empty/wrong) or leave the file
-  absent so the student must create it.
+- The ship's actual content — what each part's `str()` prints and how
+  `Propeller.cxx` assembles them — so the sources are finalized. The *grade* does
+  not depend on it (existence is the criterion), but the binary has to print
+  something coherent.
+- **Resolved:** the student edits only `CMakeLists.txt`, never the seeded sources.
+  Seed an empty `CMakeLists.txt` with a `# TODO` note (student fills it in). The
+  grade is the product of the build existing; nothing about the printed output is
+  graded.
 
 ## Lesson already baked in
 The stale-World-seed bug (see the world README's "Known lessons") taught this arc
