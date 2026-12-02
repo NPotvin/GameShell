@@ -19,7 +19,7 @@ pattern-rule proof in Test 2 — and later into the dependency footgun mission 0
 grades.
 
 ## Learning outcomes
-- Variables (`CC`, `CFLAGS`, `SRCS`, `OBJDIR`) centralize configuration.
+- Variables (`CXX`, `CFLAGS`, `SRCS`, `OBJS`) centralize configuration.
 - Automatic prerequisites (`$@`, `$<`) describe a rule once, for all sources.
 - A pattern rule (`%.o: %.cxx`) generates a rule for every matching file, so a
   newly added source is picked up with no Makefile edit.
@@ -62,6 +62,12 @@ variables — no per-file rules, and no per-file header prerequisites.
   LandingLegs, and Cockpit. All share the base-class header `ShipPart.h`,
   extending the base rocket (CombustionChamber + FuelTank + Burner → Propeller)
   into a crewed ship — which also sets up the later CMake capstone.
+- **Two components own a config header.** `CombustionChamber.h` includes
+  `IgnitorConfig.h` and `FuelTank.h` includes `InjectorConfig.h` — each a
+  header-only, component-specific config (not the shared mounting interface,
+  `ShipPart.h`). They are seeded with the components and carried unchanged into
+  mission 06, so the "new" ship the fabricator rebuilds is the *same* ship it
+  assembled here — only the way its Makefile is written changes.
 - **Dependency tracking is mission 06's job.** This mission stays
   pattern-rules + variables only; the shared `ShipPart.h` change is the
   silent-under-build footgun mission 06 grades.

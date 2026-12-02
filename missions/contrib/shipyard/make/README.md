@@ -42,5 +42,5 @@ self-verifying grader).
 | `02_the_many_work_orders` | Multiple rules + inter-target deps (assembles the propeller) | **Coded & validated** — `test.sh` self-verifies; both directions exercised. |
 | `03_the_freshness_check` | Timestamps / incremental builds | **Coded & validated** — `test.sh` self-verifies; both directions exercised. |
 | `04_the_scrapping_rule` | `.PHONY` + `clean` | **Coded & validated** — `test.sh` self-verifies; both directions exercised through the real `gsh test` runtime. |
-| `05_the_spec_sheet` (STRETCH) | Variables + pattern rules | Design note — variables + pattern rules only (header-dependency tracking deferred to mission 06). |
+| `05_the_spec_sheet` (STRETCH) | Variables + pattern rules | **Coded & self-verified** — `test.sh` self-verifies; both directions exercised through the real `gsh test` runtime. |
 | `06_chain_reaction` (STRETCH) | Automatic dependency tracking | Design note — `-MMD -MP` + `-include *.d`. |

@@ -1,8 +1,8 @@
 # The Workshop (make) -- missions in play order.
-# Only coded, checkable missions are indexed. 04_the_scrapping_rule is coded and
-# self-verified (its test.sh passes with a solution, fails without); 05_the_spec_
-# sheet is still a design note and is indexed once it carries a check.sh.
+# Only coded, self-verified missions are indexed: each mission's test.sh proves
+# the grade fails on the seeded Makefile and passes on a correct solution.
 01_the_work_order
 02_the_many_work_orders
 03_the_freshness_check
 04_the_scrapping_rule
+05_the_spec_sheet

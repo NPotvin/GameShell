@@ -1,0 +1,54 @@
+The Spec Sheet -- Mission 05 (STRETCH)
+
+Skill: Makefile variables and pattern rules.
+
+You have a crewed ship to build. Eight parts sit on the fabrication floor -- each
+its own source (CombustionChamber, FuelTank, Burner, NoseCone, Fins, Booster,
+LandingLegs, Cockpit), all sharing one mounting header. The entry program
+(Propeller.cxx) assembles them into one ship and forges it. Everything is
+provided except the fabricator's instruction sheet: the Makefile.
+
+The sheet that ships on the bench is the "old way." It has an explicit, hand-written
+compile rule for every part, and the propeller is linked from a list where every
+object is written out by hand. It builds the ship. It is also brittle: if a new
+part arrives, you have to add a rule for it AND edit the propeller's link line.
+Add ten parts and the sheet is a maintenance nightmare.
+
+Rewrite the sheet so the fabricator works by principle, not by a list.
+
+Do this:
+
+  - Variables for what can vary. Give the compiler, the build flags, the entry
+    program, and the object list variable names, and let the recipes refer to
+    them. The compiler and flags live in one place so the build can be
+    reconfigured by changing a variable, not by editing a hundred recipes.
+
+  - A pattern rule to build every part. Write ONE rule that says "a .o comes from
+    a matching .cxx":
+
+        %.o: %.cxx
+        <compile the source, one object at a time>
+
+    The pattern rule is a template: make fills in the part name for every object.
+
+  - Derive the object list from the sources. Instead of typing every .o, let make
+    find the sources and turn them into objects automatically, so any part dropped
+    on the floor is built and linked with no edit.
+
+The result: add a part to the bench and the fabricator builds and links it without
+touching the sheet. Change the compiler or the flags and the whole ship rebuilds
+with them. That is the principle CMake builds on -- describe what the ship is, and
+the fabricator figures out how to make it.
+
+What the fabricator checks (it grades what you build, not what you wrote):
+
+  - It drops a brand-new part on the floor and expects the fabricator to build and
+    link it with no edit.
+
+  - It asks the fabricator to use a different toolchain and expects the sheet to
+    obey.
+
+  - It edits one part and expects only that part -- and the ship -- to rebuild.
+
+The deliverable is the Makefile. The parts, the entry program, and the header are
+already done -- leave them alone.

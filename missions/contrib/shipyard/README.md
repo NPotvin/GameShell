@@ -50,7 +50,7 @@ Play top-to-bottom. Each region is a self-contained skill arc.
 | 3 | `make/03_the_freshness_check`                    | Workshop   | Timestamps / incremental builds | 3 |
 | 4 | `make/04_the_scrapping_rule`                     | Workshop   | `.PHONY` + `clean`             | 3 |
 | 5 | `make/05_the_spec_sheet` (STRETCH)               | Workshop   | Variables + pattern rules      | 4 |
-| 6 | `make/06_chain_reaction` (STRETCH)               | Workshop   | Automatic dependency tracking  | 3 |
+| 6 | `make/06_chain_reaction` (STRETCH)               | Workshop   | Automatic dependency tracking  | 5 |
 | 7 | `transition/00_the_fabrication_rig`              | The Rig    | Why CMake; configure a build   | 3 |
 | 8 | `cmake/01_first_blueprint`                       | Fabrication Bay | Minimal `CMakeLists.txt`   | 3 |
 | 9 | `cmake/02_the_production_standard`               | Fabrication Bay | Compiler standards / conventions | 4 |
@@ -145,10 +145,10 @@ solution present and (per its own assertion) failing without one.
 
 ## Current status
 
-- **Design READMEs written:** all 14 missions + 4 regions + world README.
-- **Coded & validated:** Missions 01–04 of the Workshop region —
-  `01_the_work_order`, `02_the_many_work_orders`, `03_the_freshness_check`, and
-  `04_the_scrapping_rule`.
+- **Design READMEs written:** all 15 missions + 4 regions + world README.
+- **Coded & validated:** Missions 01–05 of the Workshop region —
+  `01_the_work_order`, `02_the_many_work_orders`, `03_the_freshness_check`,
+  `04_the_scrapping_rule`, and `05_the_spec_sheet`.
   Each mission's `test.sh` self-verifies (it asserts the grade fails without a
   solution and passes with one), and both directions have been exercised
   through the real `gsh test` runtime. Mission 03 grades incremental,
@@ -166,8 +166,16 @@ solution present and (per its own assertion) failing without one.
   is `.PHONY`), that `clean` is idempotent, and that `make all` rebuilds the
   propeller from scratch as the aggregate entry point. Both directions are
   exercised through the real `gsh test` runtime.
-- **Design notes / pending:** Missions 05 and 06 of the Workshop region
-  (`05_the_spec_sheet`, `06_chain_reaction`) and the whole Rig + CMake arcs
+- **`05_the_spec_sheet`** teaches variables and a pattern rule — the build becomes
+  *abstract*: compilers, flags, and the object list are variables, and a
+  `%.o: %.cxx` rule builds any object, so a component dropped into the bench
+  compiles and links with no `Makefile` edit. The grade is behavioural (check.sh
+  never reads the sheet): at grade time it drops a fresh component (`Wing`) and
+  asserts the build picks it up without editing the sheet, that a `CXX` wrapper
+  reconfigures the toolchain, and that a source change still rebuilds only that
+  object. Both directions are exercised through the real `gsh test` runtime.
+- **Design notes / pending:** Mission 06 of the Workshop region
+  (`06_chain_reaction`) and the whole Rig + CMake arcs
   remain design-only, not coded. `cmake/07_the_shake_test` and
   `final/00_launch_the_starship` are design notes, and the entire `final/` region
   is currently un-indexed from the top-level index.
