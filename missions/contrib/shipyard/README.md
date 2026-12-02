@@ -58,10 +58,11 @@ Play top-to-bottom. Each region is a self-contained skill arc.
 | 11| `cmake/04_welding_the_subsystem`                 | Fabrication Bay | Propulsion → library (`add_library` + `target_link_libraries`) | 4 |
 | 12| `cmake/05_welding_the_ship`                        | Fabrication Bay | Namespaced libraries + interface propagation | 5 |
 | 13| `cmake/06_the_launch_pad`                        | Fabrication Bay | Packaging / install / advanced config | 4 |
+| 14| `cmake/07_the_shake_test`                        | Fabrication Bay | Testing (enable_testing / add_test / ctest) | 5 |
 
 **Design notes (not yet coded, not indexed — build these last):**
 
-- `cmake/07_the_shake_test` — `enable_testing()` / `add_test()` / `ctest`.
+- `cmake/07_the_shake_test` — `enable_testing()` / `add_test()` / `set_tests_properties()` / `ctest`. **Coded & self-verified** (see Status); build before the capstone.
 - `final/00_launch_the_starship` — capstone: assemble every subsystem, wire
   tests in, build and "launch." Re-wires the `final/` region back into the
   top-level index.
@@ -209,11 +210,12 @@ solution present and (per its own assertion) failing without one.
   (every subsystem a namespaced static library, all welded into SpecSheet by
   qualified names) and `cmake/06_the_launch_pad` (plain `install(TARGETS)` -- the
   ship and its static libraries install under the prefix, honoring
-  `CMAKE_INSTALL_PREFIX`) do too.
-- **Design notes / pending:** the rest of the **Fabrication Bay (cmake)** arc —
-  `cmake/07_the_shake_test` -- remains design-only, not coded; so is
-  `final/00_launch_the_starship`, and the entire `final/` region is currently
-  un-indexed from the top-level index.
+  `CMAKE_INSTALL_PREFIX`) do too. `cmake/07_the_shake_test` (enable the test
+  runner and register a shake test that runs the ship under `ctest`) does too.
+- **Design notes / pending:** the **Fabrication Bay (cmake)** arc is now fully
+  coded and self-verified through `cmake/07_the_shake_test`. The remaining
+  design-only work is `final/00_launch_the_starship`, and the entire `final/`
+  region is currently un-indexed from the top-level index.
 
 ## Known lessons (don't repeat the mistakes)
 

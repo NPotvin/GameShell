@@ -37,8 +37,8 @@ between them, installs, and tests the ship — exactly what the final capstone
 
 **Design notes at the end of the arc (build last):**
 
-- `07_the_shake_test` — `enable_testing()` / `add_test()` / `ctest`. Belongs to
-  the Fabrication Bay arc; it is the last teaching step before the capstone.
+- `07_the_shake_test` — `enable_testing()` / `add_test()` / `set_tests_properties()` / `ctest`. Belongs to
+  the Fabrication Bay arc; it is the last teaching step before the capstone. **Coded & self-verified** (see Status).
 - `final/00_launch_the_starship` — capstone: assemble the ship, wire in the
   subsystems (namespaced libraries), the tests, and "launch" it.
 
@@ -59,4 +59,4 @@ state, so it always lives in `init.sh`, never `static.sh`. See the world
 | `04_welding_the_subsystem` | `add_library()` + `target_link_libraries()` (propulsion) | **Coded & self-verified — `test.sh` self-verifies both directions; the reference forges `build/bin/SpecSheet` with propulsion a static library welded in by namespaced target.** |
 | `05_welding_the_ship` | Namespaced libraries + interface propagation | **Coded & self-verified — `test.sh` self-verifies both directions; the reference welds every subsystem into SpecSheet by qualified name.** |
 | `06_the_launch_pad` | Packaging / install (plain `install(TARGETS)`) | **Coded & self-verified — `test.sh` self-verifies both directions; the reference installs the ship and its libraries and honors `CMAKE_INSTALL_PREFIX`.** |
-| `07_the_shake_test` | `enable_testing()` / `add_test()` / `ctest` | **Design note — build last, not yet coded.** |
+| `07_the_shake_test` | `enable_testing()` / `add_test()` / `set_tests_properties()` / `ctest` | **Coded & self-verified — `test.sh` self-verifies all five directions (seed fails; reference passes; forgetting `enable_testing()`, forgetting `add_test()`, and a registered test that fails all fail the grade); the reference registers a shake test that runs the ship under ctest and it passes.** |

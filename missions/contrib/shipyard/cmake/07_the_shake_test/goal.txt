@@ -1,0 +1,25 @@
+The ship is welded and runs. Before launch, the yard runs the shake test: automated
+checks that must pass or the ship stays on the pad.
+
+Enable CMake's test runner and register a test that runs the ship:
+
+  enable_testing()
+  add_test(NAME ship_runs
+    COMMAND SpecSheet)
+  set_tests_properties(ship_runs PROPERTIES
+    PASS_REGULAR_EXPRESSION "H.M.S. SPEC SHEET")
+
+- enable_testing() turns on the test runner for the project (and its subdirectories).
+  Without it, add_test() has no effect and `ctest` finds nothing.
+- add_test() registers one test; COMMAND runs the built SpecSheet executable.
+- set_tests_properties() makes the test pass only if the ship's output contains the
+  banner -- so a ship that builds but prints nothing fails. (PASS_REGULAR_EXPRESSION is
+  a test property, not an add_test argument, so it is set with set_tests_properties().)
+
+Run the shake test:
+
+  cmake -S . -B build
+  cmake --build build
+  ctest --test-dir build --output-on-failure
+
+When ctest reports the test passing, the ship is cleared for launch.
