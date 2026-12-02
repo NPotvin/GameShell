@@ -1,0 +1,55 @@
+The Chain Reaction -- Mission 06 (STRETCH)
+
+Skill: automatic dependency tracking.
+
+You have a crewed ship, and it is built. Eight parts sit on the fabrication floor
+-- each its own source (CombustionChamber, FuelTank, Burner, NoseCone, Fins,
+Booster, LandingLegs, Cockpit), all sharing one mounting header (ShipPart.h). Two
+of them also carry their own configuration header. The entry program (Propeller.cxx)
+assembles them into one ship.
+
+Your sheet from Mission 05 already builds the whole ship abstractly: variables, a
+pattern rule, the object list derived from the sources. Add a part and the
+fabricator builds and links it with no edit. Change the compiler and it rebuilds
+with them.
+
+There is one gap left. The pattern rule says a .o comes from a matching .cxx. make
+knows the object depends on its source -- but nothing tells make that the object
+also depends on the headers it includes. So when a patron asks you to tweak the
+shared mounting bracket (ShipPart.h), which every part references, you touch it and
+run the fabricator:
+
+    $ make
+    Nothing to be done for 'all'.
+
+...and the ship is unchanged. The objects still carry the old bracket inside them.
+make was not wrong; it simply did not know an object depends on a header until you
+told it. With eight parts and their headers, writing that down by hand is a losing
+game.
+
+Let the compiler keep the ledger.
+
+Do this:
+
+  - Tell the compiler to write a dependency ledger for every object it compiles
+    (-MMD -MP). The ledger lists every header the object actually includes.
+
+  - Have make read those ledgers (-include *.d), so make knows the real, transitive
+    dependencies -- the headers -- without you typing them.
+
+The result: edit a header and the fabricator rebuilds exactly the objects that use
+it, then relinks the ship. Change the shared bracket and every dependent rebuilds;
+change one part's config header and only that part rebuilds. A chain reaction, not
+a silent stale build.
+
+What the fabricator checks (it grades what you build, not what you wrote):
+
+  - It edits the shared header and expects every part -- and the ship -- to rebuild.
+
+  - It edits one part's own config header and expects only that part to rebuild.
+
+  - It drops the ledgers and rebuilds from scratch and expects the ship to come out
+    whole again, ledgers included.
+
+The deliverable is the Makefile. The parts, the entry program, and the headers are
+already done -- leave them alone.

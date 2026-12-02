@@ -146,9 +146,9 @@ solution present and (per its own assertion) failing without one.
 ## Current status
 
 - **Design READMEs written:** all 15 missions + 4 regions + world README.
-- **Coded & validated:** Missions 01–05 of the Workshop region —
+- **Coded & validated:** Missions 01–06 of the Workshop region —
   `01_the_work_order`, `02_the_many_work_orders`, `03_the_freshness_check`,
-  `04_the_scrapping_rule`, and `05_the_spec_sheet`.
+  `04_the_scrapping_rule`, `05_the_spec_sheet`, and `06_chain_reaction`.
   Each mission's `test.sh` self-verifies (it asserts the grade fails without a
   solution and passes with one), and both directions have been exercised
   through the real `gsh test` runtime. Mission 03 grades incremental,
@@ -174,9 +174,20 @@ solution present and (per its own assertion) failing without one.
   asserts the build picks it up without editing the sheet, that a `CXX` wrapper
   reconfigures the toolchain, and that a source change still rebuilds only that
   object. Both directions are exercised through the real `gsh test` runtime.
-- **Design notes / pending:** Mission 06 of the Workshop region
-  (`06_chain_reaction`) and the whole Rig + CMake arcs
-  remain design-only, not coded. `cmake/07_the_shake_test` and
+- **`06_chain_reaction`** teaches automatic dependency tracking — the build is
+  already abstract (mission 05's variables and pattern rule), but the pattern rule
+  names only the source, so a header edit makes `make` say "nothing to be done"
+  and the objects link stale. The student teaches `make` to keep the ledger itself
+  — `-MMD -MP` makes the compiler emit a `.d` file listing every header each
+  object includes, and `-include *.d` pulls those ledgers in. The grade is
+  behavioural (check.sh never reads the sheet) and runs five checks: editing the
+  shared `ShipPart.h` relinks the whole ship (the seeded sheet, with no tracking,
+  fails this); touching either component-only header (`IgnitorConfig.h`,
+  `InjectorConfig.h`) rebuilds only its own part; the shared header rebuilds every
+  dependent; and the `.d` ledgers are generated from cold. Both directions are
+  exercised through the real `gsh test` runtime.
+- **Design notes / pending:** the whole Rig + CMake arcs remain design-only,
+  not coded. `cmake/07_the_shake_test` and
   `final/00_launch_the_starship` are design notes, and the entire `final/` region
   is currently un-indexed from the top-level index.
 

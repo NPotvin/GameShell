@@ -38,21 +38,25 @@ dependencies automatically — change a header and only the affected objects
 rebuild, and the propeller comes out current.
 
 ## Validation (check.sh / test.sh)
-- **Test 1 (fail):** pattern-rule build, shared `ShipPart.h` included by
-  several components, **no** dependency tracking. Grader touches `ShipPart.h`;
-  `make` reports the propeller "up to date" — silent under-build, stale objects.
-  Grader fails.
-- **Test 2 (pass, core fix):** add `-MMD -MP` to `CXXFLAGS` and `-include *.d`.
-  Touching `ShipPart.h` relinks the propeller. Grader passes.
-- **Test 3 (pass, selective):** touch a component-only header → only that
-  component's object rebuilds; the other objects are untouched (mtime unchanged).
-- **Test 4 (pass, broad):** touch the shared `ShipPart.h` → every dependent
-  object rebuilds (count them). Proves the shared header is tracked across all
-  parts, not just one.
-- **Test 5 (pass, ledgers):** the `.d` files are actually generated and list
-  `ShipPart.h`, and a first build with no `.d` present still builds the whole
-  ship and then writes them. Proves the mechanism works from cold.
-- `test.sh` asserts both directions.
+- **Test 1 (core fix):** pattern-rule build, shared `ShipPart.h` included by
+  every component, **no** dependency tracking. The grader builds, touches
+  `ShipPart.h`, and asserts the propeller relinks — on the seeded sheet `make`
+  reports "nothing to be done" (silent under-build), so the grade fails.
+- **Test 2 (selective, ignitor):** touch `IgnitorConfig.h` (only
+  `CombustionChamber` includes it) → only `CombustionChamber.o` rebuilds; the
+  other seven components' objects are untouched.
+- **Test 3 (selective, injector):** touch `InjectorConfig.h` (only `FuelTank`
+  includes it) → only `FuelTank.o` rebuilds; the other seven untouched. This
+  exercises the second component-only header, so the grade does not hinge on a
+  single one.
+- **Test 4 (broad):** touch the shared `ShipPart.h` → all eight objects rebuild
+  and the propeller relinks. Proves the shared header is tracked across every
+  part, not just one.
+- **Test 5 (ledgers):** each part's `.d` ledger exists and lists `ShipPart.h`;
+  drop the objects and ledgers, rebuild from cold, and the ship forges again with
+  fresh ledgers. Proves the mechanism works from a clean slate.
+- `test.sh` asserts both directions (the seeded sheet fails Test 1; the worked
+  solution passes all five).
 
 ## Implementation plan
 - `static.sh`: creates the world directory only.
@@ -62,9 +66,11 @@ rebuild, and the propeller comes out current.
   carrying
   mission 05's variables and pattern rule **without** any header prerequisites
   (the bug the student fixes). `rm -f` before writing.
-- `check.sh`: seed a build, touch the shared header, and assert dependents
-  rebuild; then — after the student's fix — assert a component-only header
-  rebuilds only its component. `test.sh`: self-verify.
+- `check.sh`: five behavioural checks — touch the shared `ShipPart.h` relinks the
+  ship; touching either component-only header (`IgnitorConfig.h`,
+  `InjectorConfig.h`) rebuilds only its own part; the shared header rebuilds
+  every dependent; and the `.d` ledgers are generated from cold (the grader never
+  reads the sheet). `test.sh`: self-verify.
 - `clean.sh`: remove artifacts.
 - `auto.sh`: development aid — auto-completes by adding `-MMD -MP` +
   `-include *.d`, builds, and grades via `gsh check`. Not part of the student
