@@ -1,0 +1,35 @@
+Weld the whole ship.
+
+One subsystem (propulsion) is already a static library, welded into the ship by
+its namespaced target. Now do the same to the rest, and bolt the whole chassis
+together the same way, every time.
+
+Turn every remaining subsystem -- airframe, landing, crew -- into a namespaced
+static library, and link all of them into the ship:
+
+  1. In each subsystem's CMakeLists.txt, replace the source contribution with a
+     static library and a namespaced alias, and declare its public headers as
+     PUBLIC so they propagate through the link:
+
+        add_library(<subsystem> STATIC <its sources...>)
+        add_library(<subsystem>::<subsystem> ALIAS <subsystem>)
+        target_include_directories(<subsystem> PUBLIC
+          ${CMAKE_CURRENT_SOURCE_DIR}
+          ${CMAKE_CURRENT_SOURCE_DIR}/..)
+
+     The alias carries the :: so the weld can reference the subsystem by a
+     unique, qualified name; the PUBLIC include makes every part that lives in
+     the subsystem -- and the shared mounting interface, ShipPart.h, at the
+     root -- visible to whatever links the library.
+
+  2. In the root CMakeLists.txt, weld each subsystem by its qualified name:
+
+        target_link_libraries(SpecSheet
+          propulsion::propulsion
+          airframe::airframe
+          landing::landing
+          crew::crew)
+
+When every subsystem is a namespaced library with a PUBLIC interface, the ship
+links by qualified target and consumes every subsystem's headers without a
+single include path being re-declared.
