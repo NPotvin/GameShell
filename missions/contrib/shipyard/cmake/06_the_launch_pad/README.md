@@ -51,6 +51,8 @@ before the capstone.
   install (which raises the test count/complexity).
 - Whether to tie this to a real install prefix or just assert install succeeds.
 
-> Design intent — confirm with Nick. This mission's precise scope is my
-> reconstruction of "get it launch-ready"; the exact install targets should be
-> decided before coding.
+## From Nick
+- plain install(TRAGETS) only
+- just assert install succeeds
+
+> Design intent: this mission's precise scope is  "get it launch-ready"
