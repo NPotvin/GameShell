@@ -3,14 +3,14 @@
 **Region:** Fabrication Bay  ·  **Skill:** `target_link_libraries()`  ·  **Tests:** 4
 
 ## Objective
-A subsystem only helps if the main target actually uses it. The student **welds**
-the subsystem library into the executable with
+A subsystem only helps if the ship actually uses it. The student **welds** one
+subsystem library into the ship's executable with
 `target_link_libraries()`, and learns that linking carries the compile/link
 interfaces with it.
 
 ## Story beat
-The guidance workshop fired off its first board. Now someone has to **weld** it
-into the ship's chassis and make sure the wires connect. Welding = linking.
+One workshop fired off its first board. Now someone has to **weld** it into the
+ship's chassis and make sure the wires connect. Welding = linking.
 
 ## Learning outcomes
 - `target_link_libraries(<exe> <lib>)` connects a library to an executable.
@@ -21,25 +21,25 @@ into the ship's chassis and make sure the wires connect. Welding = linking.
 
 ## Deliverable
 - The main `CMakeLists.txt` links the subsystem library produced in mission 03
-  into the executable.
+  into the ship's executable.
 
 ## Validation (check.sh / test.sh)
-- **Test 1:** library built but not linked → the executable doesn't use the subsystem /
-  link error → grader fails.
-- **Test 2:** `target_link_libraries()` present → the executable links and runs using the
-  subsystem → grader passes.
+- **Test 1:** library built but not linked → the ship doesn't use the subsystem
+  / link error → grader fails.
+- **Test 2:** `target_link_libraries()` present → the ship links and runs using
+  the subsystem → grader passes.
 - **Test 3:** deleting the link breaks the build (proves the dependency is real)
   → grader fails.
 - **Test 4:** interface headers propagate (subsystem include dirs work from the
-  executable without re-declaring them) → grader passes.
+  ship's executable without re-declaring them) → grader passes.
 - `test.sh` asserts both directions.
 
 ## Implementation plan
 - `static.sh`: creates the world directory only.
-- `init.sh`: regenerate the bench — seed the main target + the subsystem library
-  from mission 03, but a `CMakeLists.txt` that **omits** the
+- `init.sh`: regenerate the bench — seed the ship's main target + the subsystem
+  library from mission 03, but a `CMakeLists.txt` that **omits** the
   `target_link_libraries` call. `rm -f` before writing.
-- `check.sh`: build; assert the executable links and behaves per the subsystem.
+- `check.sh`: build; assert the ship links and behaves per the subsystem.
 - `test.sh`: self-verify.
 - `clean.sh`: `rm -rf build` + restore seed.
 - `auto.sh`: development aid — auto-completes the mission by writing the
@@ -48,6 +48,6 @@ into the ship's chassis and make sure the wires connect. Welding = linking.
   distribution archives.
 
 ## Open questions for Nick
-- Confirm reuse of the mission-03 subsystem as the linked library (continuity).
+- Which subsystem becomes the linked library (continuity with mission 03).
 - Whether to exercise header propagation explicitly (needs the subsystem to
   expose a public header).

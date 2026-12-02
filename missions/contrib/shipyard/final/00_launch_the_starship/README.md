@@ -1,16 +1,19 @@
-# Mission — Launch The Starship  (DESIGN NOTE — capstone, not coded, not indexed)
+# Mission — Launch The Starship
 
-**Region:** Final  ·  **Skill:** assemble the full system end-to-end
+**Region:** Final  ·  **Skill:** assemble the full ship end-to-end  ·  **Status:** capstone design note (build last)
 
 ## Status
 Capstone design note. Not implemented, not in the top-level index. Build after
-`cmake/06_the_launch_pad` (and ideally `cmake/07_the_shake_test`).
+`cmake/06_the_launch_pad` and `cmake/07_the_shake_test`.
 
 ## Objective
 A single mission that forces the student to assemble **everything** they learned
 into one working starship: the multi-directory CMake project (missions 03–04),
 the external guidance module (mission 05), the standard/build hygiene (mission
-02), the packaging (mission 06), and the tests (mission 07) — then "launch" it.
+02), the packaging (mission 06), and the tests (mission 07) — then "launch" the
+ship. The ship is the same one the Workshop and Rig forged and the Bay described
+and extended; the capstone ties the whole CMake project together and clears it for
+launch.
 
 ## Story beat
 All subsystems are fabricated, welded, guided, packaged, and tested on the
@@ -25,7 +28,7 @@ piece is missing or mis-linked, the launch fails — no partial credit.
 - The satisfaction of shipping something that works.
 
 ## Deliverable
-- A complete starship build: subsystems linked, external module found,
+- A complete starship build: subsystems linked, external guidance module found,
   installed, tested, and runnable.
 
 ## Validation (check.sh / test.sh) — proposed
@@ -52,5 +55,5 @@ piece is missing or mis-linked, the launch fails — no partial credit.
 ## Open questions for Nick
 - How much is pre-seeded vs. student-built (the capstone should be genuinely
   integrative, not a checklist).
-- Whether the capstone reuses the exact subsystems from missions 03–07 or stands
-  alone.
+- Whether the capstone reuses the exact subsystems/modules from missions 02–07 or
+  stands alone.

@@ -1,32 +1,27 @@
-# Mission 07 — The Shake Test  (DESIGN NOTE — not coded, not indexed)
+# Mission 07 — The Shake Test
 
-**Region:** Fabrication Bay  ·  **Skill:** `enable_testing()` / `add_test()` / `ctest`
-
-## Status
-Design note only. Not implemented, not in the top-level index. Build after
-mission 06 and before the capstone.
+**Region:** Fabrication Bay  ·  **Skill:** `enable_testing()` / `add_test()` / `ctest`  ·  **Status:** design note (build after mission 06, before the capstone)
 
 ## Objective
 A ship that passes build but never fails a test is a liability. The student
 **enables testing** in CMake, **registers** tests with `add_test()`, and runs
 them with `ctest`. This teaches the CMake/CTest integration that every real
-project relies on.
+project relies on — applied to the ship.
 
 ## Story beat
-Everything's welded and installed. Before launch, the yard runs the **shake
-test**: a suite of automated checks that must pass or the ship stays on the pad.
-CMake's built-in testing makes this first-class.
+Everything's welded, guided, and installed. Before launch, the yard runs the
+**shake test**: a suite of automated checks that must pass or the ship stays on
+the pad. CMake's built-in testing makes this first-class.
 
 ## Learning outcomes
 - `enable_testing()` at the top level (or per directory).
 - `add_test(NAME ... COMMAND ...)` registers a test.
-- Passing arguments/args to tests; `CMAKE_TESTING_ROOT`.
+- Passing arguments to tests; `PASS_REGULAR_EXPRESSION` for expected output.
 - `ctest` / `ctest --output-on-failure` runs the suite and reports.
-- (Stretch) `add_test` with expected pass/fail, `PASS_REGULAR_EXPRESSION`.
 
 ## Deliverable
 - A `CMakeLists.txt` with `enable_testing()` + at least one `add_test()` that
-  runs under `ctest`.
+  runs the ship under `ctest`.
 
 ## Validation (check.sh / test.sh) — proposed
 - **Test 1:** testing not enabled → `ctest` finds nothing / fails → grader fails.
@@ -39,8 +34,8 @@ CMake's built-in testing makes this first-class.
 - `static.sh`: creates the world directory only.
 - `init.sh`: regenerate the bench — seed the ship + a test program/script and a
   `CMakeLists.txt` without `enable_testing()`/`add_test()`. `rm -f` before writing.
-- `check.sh`: `cmake -S . -B build` with `-DENABLE_TESTING=ON`, `ctest` in
-  `build`; assert the suite runs and passes.
+- `check.sh`: `cmake -S . -B build`, `ctest` in `build`; assert the suite runs
+  and passes.
 - `test.sh`: self-verify.
 - `auto.sh`: development aid — auto-completes the mission by writing the
   worked reference `CMakeLists.txt`, configures and builds it, and grades

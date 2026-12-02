@@ -1,0 +1,5 @@
+# The Fabrication Rig (transition) -- missions in play order.
+#
+# Only coded, self-verified missions are indexed: each mission's test.sh proves
+# the grade fails on the seeded Makefile and passes on a correct solution.
+00_the_fabrication_rig

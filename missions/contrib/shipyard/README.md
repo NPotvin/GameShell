@@ -158,6 +158,7 @@ solution present and (per its own assertion) failing without one.
   by `make` once the prerequisites are declared — the silent under-build (make
   rebuilding nothing when a source changes) being the footgun this mission is
   built around.
+- **`00_the_fabrication_rig`** (The Rig) teaches *why* CMake — the same hand-written Makefile from the Workshop, now too tangled to maintain. The grade is behavioural and runs three checks: the seeded Makefile (no `CMakeLists.txt`) fails configure; a correct out-of-source build produces the `Propeller` executable without cluttering the source tree; and running it prints the assembled ship. Its components (`ShipPart.h`, the eight parts, `IgnitorConfig.h`, `InjectorConfig.h`, `Propeller.cxx`) are reused verbatim from the Workshop, so this mission changes only the build description — exactly the bridge it should be. Both directions are exercised through the real `gsh test` runtime.
 - `04_the_scrapping_rule` teaches `.PHONY` targets and `clean`: the student
   declares `.PHONY: clean all` and adds a re-runnable `clean` rule. The grade is
   behavioural (check.sh never reads the Makefile) — it drops a stale file named
@@ -186,10 +187,11 @@ solution present and (per its own assertion) failing without one.
   `InjectorConfig.h`) rebuilds only its own part; the shared header rebuilds every
   dependent; and the `.d` ledgers are generated from cold. Both directions are
   exercised through the real `gsh test` runtime.
-- **Design notes / pending:** the whole Rig + CMake arcs remain design-only,
-  not coded. `cmake/07_the_shake_test` and
-  `final/00_launch_the_starship` are design notes, and the entire `final/` region
-  is currently un-indexed from the top-level index.
+- **Design notes / pending:** the **Fabrication Bay (cmake)** arc remains
+  design-only, not coded. `cmake/01_first_blueprint` through
+  `cmake/06_the_launch_pad` are design notes; so are
+  `cmake/07_the_shake_test` and `final/00_launch_the_starship`, and the entire
+  `final/` region is currently un-indexed from the top-level index.
 
 ## Known lessons (don't repeat the mistakes)
 

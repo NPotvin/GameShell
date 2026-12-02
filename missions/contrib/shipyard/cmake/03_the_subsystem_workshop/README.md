@@ -8,9 +8,11 @@ systems. The student decomposes the ship into a **subdirectory sub-project** —
 self-contained target living in its own folder, built as part of the top build.
 
 ## Story beat
-The ship is getting complex: a guidance system, a power core, a hull. Nobody wants
-one giant Makefile. So each system gets its own **workshop** (directory) with
-its own blueprint, and the main bay pulls them in.
+The ship is getting complex: a combustion subsystem, a propulsion subsystem, a
+hull. Nobody wants one giant CMake file. So each system gets its own **workshop**
+(directory) with its own blueprint, and the main bay pulls them in with
+`add_subdirectory()`. The parts are the same ship components; they just now live
+in their own folders.
 
 ## Learning outcomes
 - `add_subdirectory(<dir>)` builds a nested CMake project as part of the parent.
@@ -19,12 +21,12 @@ its own blueprint, and the main bay pulls them in.
 - Directory-local vs global scope (`set(... CACHE)` / `target_*`).
 
 ## Deliverable
-- The ship split into a main project + a subsystem subdirectory, wired with
+- The ship split into a main project + subsystem subdirectories, wired with
   `add_subdirectory()`.
 
 ## Validation (check.sh / test.sh)
-- **Test 1:** no subdirectory / everything in one file → grader fails (the
-  subsystem must live in its own directory and be included via `add_subdirectory`).
+- **Test 1:** no subdirectory / everything in one file → grader fails (a system
+  must live in its own directory and be included via `add_subdirectory`).
 - **Test 2:** `add_subdirectory()` present, subsystem builds as its own target,
   main project builds → grader passes.
 - **Test 3:** the subsystem target is a real, buildable target (e.g. library) →
@@ -35,10 +37,12 @@ its own blueprint, and the main bay pulls them in.
 
 ## Implementation plan
 - `static.sh`: creates the world directory only.
-- `init.sh`: regenerate the bench — seed a `guidance/` subdirectory with its own
-  source + a tiny `CMakeLists.txt`, plus a top `CMakeLists.txt` that does
-  **not** yet call `add_subdirectory` (student adds it). `rm -f` before writing.
-- `check.sh`: configure + build; assert both targets exist.
+- `init.sh`: regenerate the bench — seed the ship's components split into
+  subsystem subdirectories (e.g. `combustion/`, `propulsion/`, `structure/`),
+  each with its own sources and a tiny `CMakeLists.txt`, plus a top
+  `CMakeLists.txt` that does **not** yet call `add_subdirectory` (student adds
+  it). `rm -f` before writing.
+- `check.sh`: configure + build; assert both targets exist and the ship runs.
 - `test.sh`: self-verify.
 - `clean.sh`: `rm -rf build` + restore seed.
 - `auto.sh`: development aid — auto-completes the mission by writing the
@@ -47,8 +51,7 @@ its own blueprint, and the main bay pulls them in.
   distribution archives.
 
 ## Open questions for Nick
-- What the subsystem is (guidance? power core?) and whether it should be a
-  library (for mission 04 to link) — leaning: a static library, so 04 has
-  something to `target_link_libraries`.
-- Namespacing convention for the sub-target (e.g. `guidance::guidance` or
-  `guidance_guidance`).
+- How to group the components into subsystems (combustion / propulsion / hull),
+  and that each becomes a **static library** (so mission 04 has something to
+  `target_link_libraries`).
+- Namespacing convention for the sub-targets (e.g. `combustion::combustion`).

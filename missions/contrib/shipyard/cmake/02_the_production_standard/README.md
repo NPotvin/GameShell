@@ -5,25 +5,24 @@
 ## Objective
 A blueprint that builds once in a demo is not a production standard. The student
 adds the conventions a real project needs: pin the **C++ standard**, enable
-**warnings**, and standardize **output layout**. This is about making the build
-reproducible and sane.
+**warnings**, and standardize **output layout**. This is about making the ship's
+build reproducible and sane.
 
 ## Story beat
 The first blueprint flies in the lab. But different fabricators have different
 toolchains and different habits. The yard needs a *standard*: the same standard,
-the same warnings, the same output, every time.
+the same warnings, the same output, every time — for the ship.
 
 ## Learning outcomes
 - `set(CMAKE_CXX_STANDARD 17 CACHE STRING ...)` and `CMAKE_CXX_STANDARD_REQUIRED ON`.
-- Warnings via `target_compile_options(... -Wall -Wextra)` or a directory
-  property.
+- Warnings via `target_compile_options(... -Wall -Wextra)` or a directory property.
 - Output location conventions (e.g. `RUNTIME_OUTPUT_DIRECTORY`,
   `CMAKE_RUNTIME_OUTPUT_DIRECTORY`).
 - Generator-expressions / platform-independent flags.
 
 ## Deliverable
 - A `CMakeLists.txt` that pins the C++ standard, turns on warnings, and places
-  artifacts in a standard location — all portable across toolchains.
+  the ship's artifacts in a standard location — all portable across toolchains.
 
 ## Validation (check.sh / test.sh)
 - **Test 1:** no standard pin → builds with an implementation default → grader
@@ -37,11 +36,11 @@ the same warnings, the same output, every time.
 
 ## Implementation plan
 - `static.sh`: creates the world directory only.
-- `init.sh`: regenerate the bench — seed `component.cxx` using a C++17 feature +
-  something that warns, and a `CMakeLists.txt` that lacks the standards. Each
-  restart: `rm -f` the seeded files first, then write them.
+- `init.sh`: regenerate the bench — seed the **ship** (same sources as mission 01)
+  with a `CMakeLists.txt` that lacks the standards. Each restart: `rm -f` the
+  seeded files first, then write them.
 - `check.sh`: configure + build; assert (a) it compiles with warnings *on*,
-  (b) the artifact is in the configured output dir.
+  (b) the artifact is in the configured output dir, (c) the ship runs.
 - `test.sh`: self-verify.
 - `clean.sh`: `rm -rf build` + restore seed.
 - `auto.sh`: development aid — auto-completes the mission by writing the

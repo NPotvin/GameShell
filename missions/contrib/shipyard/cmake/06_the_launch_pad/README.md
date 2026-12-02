@@ -35,8 +35,8 @@ before the capstone.
 ## Implementation plan
 - `static.sh`: creates the world directory only.
 - `init.sh`: regenerate the bench — seed the full ship project (main + linked
-  subsystem + external module from missions 03–05) with a `CMakeLists.txt` that
-  lacks `install()`. `rm -f` before writing.
+  subsystem from missions 03–04 + the external Eigen guidance module from 05)
+  with a `CMakeLists.txt` that lacks `install()`. `rm -f` before writing.
 - `check.sh`: configure, build, `cmake --install --prefix <tmp>`, assert artifacts
   landed at the expected paths.
 - `test.sh`: self-verify.
