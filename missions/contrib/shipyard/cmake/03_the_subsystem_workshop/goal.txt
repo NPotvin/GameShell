@@ -1,0 +1,72 @@
+The Subsystem Workshop
+======================
+
+The ship just got bigger. What started as one `Propeller.cxx` and a handful of
+components has turned into a real ship — and one flat `CMakeLists.txt` is no longer
+enough. Every part on one bench is fine until the yard needs to know *which system*
+a part belongs to.
+
+This is the workshop: you break the ship into **subdirectory sub-projects**. Each
+system gets its own folder, its own blueprint (`CMakeLists.txt`), and its own slice
+of the build, pulled into the top build with `add_subdirectory()`.
+
+Already on the bench
+====================
+
+- `Propeller.cxx` and `ShipPart.h` at the top: the ship's assembly driver, and the
+  shared mounting interface every part implements. These are **fixed** -- you do
+  not edit them.
+- The bought subsystems **`landing/`** and **`crew/`**, each already packaged with
+  its own blueprint and two parts: `LandingLegs` + a new **`parachute`**, and a
+  `Cockpit` + a new **`medbay`**. Their contribution to the build is left
+  **incomplete** -- you finish those two.
+- The remaining parts loose on the top-level bench: `CombustionChamber` + `Burner`,
+  `FuelTank`, `Booster`, `NoseCone`, `Fins` (plus the config headers). They are
+  yours to file into the subsystems you create.
+
+Your job
+========
+
+Decompose the ship so each system contributes its own parts to a shared list called
+`SHIP_SOURCES`, and forge `build/bin/SpecSheet` from `Propeller.cxx` plus that list.
+In order:
+
+1. **Finish the two bought subsystems.** Complete each vendor skeleton so
+   `landing/` contributes `LandingLegs` + `Parachute` and `crew/` contributes
+   `Cockpit` + `Medbay`, and pull both into the top build with `add_subdirectory()`.
+2. **Organise the rest the same way.** Create **`airframe/`** (`NoseCone` + `Fins`)
+   and **`propulsion/`** from scratch. `propulsion/` is the interesting one -- it
+   nests its own sub-subsystems: `combustion/` (`CombustionChamber` + `Burner`),
+   `propellant/` (`FuelTank`), and `thrust/` (`Booster`).
+3. **Wire the whole ship.** Point the top `CMakeLists.txt` at every subsystem so the
+   line forges `SpecSheet` from all ten parts.
+
+How the shared list works
+=========================
+
+Each sub-directory gathers its parts *locally*, then pushes the whole list up one
+level with `set(SHIP_SOURCES "${SHIP_SOURCES}" PARENT_SCOPE)`. `PARENT_SCOPE`
+replaces the parent's value, it does not append -- so gather the parts locally and
+propagate the whole list once. `propulsion/` lists no parts itself; its nested
+sub-subsystems propagate into it and it re-propagates to the root.
+
+The shared interface `ShipPart.h` lives at the source root, so put the source root
+on the include path and every part -- wherever it is filed -- can still see it.
+
+When you are done, the fabrication line forges `build/bin/SpecSheet` with all ten
+parts across the four sub-projects, and it runs.
+
+Useful commands
+===============
+
+cmake -S . -B build
+    Configure the project: read the blueprint, generate build files in build/.
+
+cmake --build build
+    Build everything the blueprint describes.
+
+ls build/bin
+    List what the fabrication line produced.
+
+./build/bin/SpecSheet
+    Run the ship the line just forged.
