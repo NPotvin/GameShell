@@ -1,0 +1,90 @@
+Welding the Subsystem
+=====================
+
+You just decomposed the ship into subsystems, each its own folder, its own
+blueprint, wired into the top build with ``add_subdirectory()``. propulsion/ is
+the interesting one: it nests three sub-subsystems (combustion/, propellant/,
+thrust/). Right now every subsystem does the same thing -- it drops its sources
+into the root build, and the root compiles those files straight into the ship.
+
+That works. But a sub-directory that only *contributes sources* is not a module.
+It is a folder with files in it. Unpack the ship and "propulsion" is just loose
+wires stapled to the chassis: it holds until it does not. Time to weld one
+subsystem into a proper part -- a static library -- and bolt it into the ship so
+the connection is explicit.
+
+What a library is
+=================
+
+    add_library(<name> STATIC <sources...>)
+
+Turns a set of compiled sources into a **static library**: a bundle of objects
+(propulsion.a) that other targets can link against, without being compiled into
+them. The library is its own artifact -- separable, replaceable, its own unit.
+
+What linking is
+===============
+
+    target_link_libraries(<executable> <library>)
+
+Welds a library into an executable. The executable's symbols resolve against the
+library at link time; the library's objects are *not* compiled into the
+executable, they are pulled from the library when the executable is linked. Remove
+the weld and the executable no longer links -- the dependency is real.
+
+The namespaced name
+===================
+
+    propulsion::propulsion
+
+A qualified target name: ``<namespace>::<target>``. The namespace (``propulsion:``)
+gives the library a stable, qualified name so it can be linked without ever being
+confused with another target of the same name elsewhere in the build. You name the
+library ``propulsion``, then alias it ``propulsion::propulsion`` and link by the
+qualified name. ( *Why* the namespace exists -- keeping targets unique across the
+whole tree -- is next mission's lesson. For now, just use it.)
+
+Your task
+=========
+
+1. In ``propulsion/CMakeLists.txt``, turn the four propulsion sources into a
+   STATIC library and give it a namespaced alias:
+
+       add_library(propulsion STATIC
+         combustion/CombustionChamber.cxx
+         combustion/Burner.cxx
+         propellant/FuelTank.cxx
+         thrust/Booster.cxx
+       )
+       add_library(propulsion::propulsion ALIAS propulsion)
+
+   CMake will not let a *real* target carry a ``::`` in its name, so the trick is
+   to name the library ``propulsion`` and alias the qualified name onto it.
+
+2. In the top ``CMakeLists.txt``, weld it into the ship:
+
+       target_link_libraries(SpecSheet propulsion::propulsion)
+
+Then configure and build out-of-source:
+
+    cmake -S . -B build
+    cmake --build build
+
+The fabrication line now forges ``build/bin/SpecSheet`` -- the ship, with
+propulsion as a separable static library welded into it -- plus the library itself
+(a ``libpropulsion.a`` somewhere under ``build/``).
+
+Useful commands
+===============
+
+cmake -S . -B build
+    Configure: read the blueprints, generate build files in build/.
+
+cmake --build build
+    Compile and link.
+
+find build -name 'libpropulsion.a'
+    Where the fabrication line laid down the propulsion library.
+
+./build/bin/SpecSheet
+    Run the ship the line just forged.

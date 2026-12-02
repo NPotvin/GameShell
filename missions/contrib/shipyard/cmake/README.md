@@ -55,8 +55,8 @@ state, so it always lives in `init.sh`, never `static.sh`. See the world
 |---------|-------|-------|
 | `01_first_blueprint` | Minimal `CMakeLists.txt` (`project()` + `add_executable()`) | **Coded & self-verified — `test.sh` self-verifies both directions; the reference forges `build/bin/SpecSheet`.** |
 | `02_the_production_standard` | Standardize the build (C++ standard, warnings, output layout) | **Coded & self-verified — `test.sh` self-verifies both directions; the reference forges `build/bin/SpecSheet`.** |
-| `03_the_subsystem_workshop` | `add_subdirectory()` sub-projects | **Design note — not yet coded.** |
-| `04_welding_the_subsystem` | `add_library()` + `target_link_libraries()` (propulsion) | **Design note — not yet coded.** |
+| `03_the_subsystem_workshop` | `add_subdirectory()` sub-projects | **Coded & self-verified — `test.sh` self-verifies both directions; the reference forges `build/bin/SpecSheet` with all ten parts across the four sub-projects.** |
+| `04_welding_the_subsystem` | `add_library()` + `target_link_libraries()` (propulsion) | **Coded & self-verified — `test.sh` self-verifies both directions; the reference forges `build/bin/SpecSheet` with propulsion a static library welded in by namespaced target.** |
 | `05_welding_the_ship` | Namespaced libraries + interface propagation | **Design note — not yet coded.** |
 | `06_the_launch_pad` | Packaging / install | **Design note — not yet coded.** |
 | `07_the_shake_test` | `enable_testing()` / `add_test()` / `ctest` | **Design note — build last, not yet coded.** |
