@@ -43,3 +43,15 @@ mission's directory plus any fixed boilerplate, idempotent), `check.sh` (grader)
 and `test.sh` (self-verifying). The dynamic content is the student's starting
 state, so it always lives in `init.sh`, never `static.sh`. See the world
 `README.md`.
+
+## Status
+
+|| Mission | Skill | State |
+|---------|-------|-------|
+| `01_first_blueprint` | Minimal `CMakeLists.txt` (`project()` + `add_executable()`) | **Coded & self-verified — `test.sh` self-verifies both directions; the reference forges `build/bin/SpecSheet`.** |
+| `02_the_production_standard` | Standardize the build (C++ standard, warnings, output layout) | **Coded & self-verified — `test.sh` self-verifies both directions; the reference forges `build/bin/SpecSheet`.** |
+| `03_the_subsystem_workshop` | `add_subdirectory()` sub-projects | **Design note — not yet coded.** |
+| `04_welding_the_subsystem` | `target_link_libraries()` | **Design note — not yet coded.** |
+| `05_the_external_guidance_module` | `find_package()` (Eigen) | **Design note — not yet coded.** |
+| `06_the_launch_pad` | Packaging / install | **Design note — not yet coded.** |
+| `07_the_shake_test` | `enable_testing()` / `add_test()` / `ctest` | **Design note — build last, not yet coded.** |

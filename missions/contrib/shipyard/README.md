@@ -53,7 +53,7 @@ Play top-to-bottom. Each region is a self-contained skill arc.
 | 6 | `make/06_chain_reaction` (STRETCH)               | Workshop   | Automatic dependency tracking  | 5 |
 | 7 | `transition/00_the_fabrication_rig`              | The Rig    | Why CMake; configure a build   | 3 |
 | 8 | `cmake/01_first_blueprint`                       | Fabrication Bay | Minimal `CMakeLists.txt`   | 3 |
-| 9 | `cmake/02_the_production_standard`               | Fabrication Bay | Compiler standards / conventions | 4 |
+| 9 | `cmake/02_the_production_standard`               | Fabrication Bay | Compiler standards / conventions | 6 |
 | 10| `cmake/03_the_subsystem_workshop`                | Fabrication Bay | `add_subdirectory()` sub-projects | 4 |
 | 11| `cmake/04_welding_the_subsystem`                 | Fabrication Bay | Linking subdirs / `target_link_libraries` | 4 |
 | 12| `cmake/05_the_external_guidance_module`          | Fabrication Bay | `find_package()` + external libs (Eigen) | 4 |
@@ -187,11 +187,26 @@ solution present and (per its own assertion) failing without one.
   `InjectorConfig.h`) rebuilds only its own part; the shared header rebuilds every
   dependent; and the `.d` ledgers are generated from cold. Both directions are
   exercised through the real `gsh test` runtime.
-- **Design notes / pending:** the **Fabrication Bay (cmake)** arc remains
-  design-only, not coded. `cmake/01_first_blueprint` through
-  `cmake/06_the_launch_pad` are design notes; so are
-  `cmake/07_the_shake_test` and `final/00_launch_the_starship`, and the entire
-  `final/` region is currently un-indexed from the top-level index.
+- **`cmake/01_first_blueprint`** (Fabrication Bay) teaches the minimal blueprint —
+  `project()` + `add_executable()` — to build the ship the Rig forged. The grade is
+  behavioural: a seeded stub `CMakeLists.txt` (no `project()`/`add_executable()`)
+  forges nothing — the executable artifact is missing — so the grader fails; a
+  correct minimal `CMakeLists.txt` forges `build/bin/SpecSheet`, so the grader
+  passes. Self-verified via `test.sh` (both directions).
+- **`cmake/02_the_production_standard`** (Fabrication Bay) teaches standardizing the
+  blueprint: pin the C++ standard (`CMAKE_CXX_STANDARD` + `..._REQUIRED ON`), enable
+  warnings (`-Wall -Wextra`), and standardize output location
+  (`CMAKE_RUNTIME_OUTPUT_DIRECTORY` → `build/bin/`). The grade is inspection *and*
+  behaviour: it inspects the `CMakeLists.txt` for the pinned standard, the required
+  flag, and the warning flags (on GCC 11+ the default is already C++17, so behaviour
+  alone can't tell a real pin from a lucky default), then builds to confirm it
+  compiles with warnings on, a warning actually surfaces, and the artifact lands in
+  `build/bin/` and runs. Self-verified via `test.sh` (both directions).
+- **Design notes / pending:** the rest of the **Fabrication Bay (cmake)** arc —
+  `cmake/03_the_subsystem_workshop` through `cmake/06_the_launch_pad` — remains
+  design-only, not coded; so is `cmake/07_the_shake_test` and
+  `final/00_launch_the_starship`, and the entire `final/` region is currently
+  un-indexed from the top-level index.
 
 ## Known lessons (don't repeat the mistakes)
 

@@ -1,6 +1,6 @@
 # Mission 02 — The Production Standard
 
-**Region:** Fabrication Bay  ·  **Skill:** standardize the build  ·  **Tests:** 4
+**Region:** Fabrication Bay  ·  **Skill:** standardize the build  ·  **Tests:** 6
 
 ## Objective
 A blueprint that builds once in a demo is not a production standard. The student
@@ -26,22 +26,29 @@ the same warnings, the same output, every time — for the ship.
   across toolchains.
 
 ## Validation (check.sh / test.sh)
-- **Test 1:** the standard is pinned. The grader checks that `CMakeLists.txt`
-  declares the standard (`CMAKE_CXX_STANDARD 17`, or 20/23) **and**
-  `CMAKE_CXX_STANDARD_REQUIRED ON`. This is verified by inspection, not by
-  behaviour: on GCC 11+ the compiler default is already C++17, so a student who
-  leaves the standard unpinned still compiles -- behaviour cannot tell a real pin
-  from a lucky default. The pin's effect only surfaces on an older toolchain, so
-  its presence is the criterion here. `CMAKE_CXX_STANDARD_REQUIRED ON` is graded
-  too: without it the standard is advisory and silently ignored wherever the
+
+The grade inspects the `CMakeLists.txt` and then checks the build, in this order:
+
+- **Test 1 (inspection):** the standard is pinned. `CMakeLists.txt` declares
+  `CMAKE_CXX_STANDARD` to 17, 20, or 23. On GCC 11+ the compiler default is already
+  C++17, so behaviour alone can't tell a real pin from a lucky default -- the pin's
+  effect only surfaces on an older toolchain, so its presence is the criterion.
+- **Test 1b (inspection):** `CMAKE_CXX_STANDARD_REQUIRED ON` is also present.
+  Without it the standard is advisory and silently ignored wherever the toolchain
   default is lower.
-- **Test 2:** standard + warnings set → builds clean with warnings enabled,
-  artifact in the standard location → grader passes.
-- **Test 3:** a warning-inducing construct is actually surfaced (warnings on) →
-  grader passes.
-- **Test 4:** output lands in `build/bin/`, the location dictated by
-  `CMAKE_RUNTIME_OUTPUT_DIRECTORY` → grader passes.
-- `test.sh` asserts both directions.
+- **Test 2 (behaviour):** the project configures and builds
+  (`cmake -S . -B build && cmake --build build`). If it fails to configure or
+  build, the grade fails.
+- **Test 3a (inspection):** `-Wall` and `-Wextra` are both applied (via
+  `add_compile_options`, `target_compile_options`, or a directory property).
+- **Test 3b (behaviour):** a warning-inducing construct actually surfaces -- a
+  scratch compile under `-Wall -Wextra` emits at least one `warning:`. This guards
+  against a toolchain that silently ignores the flags.
+- **Test 4 (behaviour):** the artifact is in the standard location: `build/bin/SpecSheet`
+  exists and runs. The student edits only `CMakeLists.txt`, so a present, runnable
+  artifact in `build/bin/` is both necessary and sufficient.
+
+`test.sh` asserts both directions (seeded stub fails, reference passes).
 
 ## Implementation plan
 - `static.sh`: creates the world directory only.

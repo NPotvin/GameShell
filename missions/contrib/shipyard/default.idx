@@ -1,7 +1,9 @@
 # Shipyard world -- regions in play order.
 # Only regions with coded missions are indexed. The Workshop (make) and the
-# Fabrication Rig (transition) are coded; the Fabrication Bay (cmake) and
-# Testing & Launch (final) are design notes (README only) and will be indexed
-# once their missions carry a check.sh.
+# Fabrication Rig (transition) are coded. The Fabrication Bay (cmake) is now
+# partially coded: 01_first_blueprint and 02_the_production_standard carry
+# check.sh and self-verify, so the region is indexed with just those two; 03-07
+# remain design notes. Testing & Launch (final) is design-only and un-indexed.
 make/default.idx
 transition/default.idx
+cmake/default.idx
