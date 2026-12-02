@@ -1,0 +1,28 @@
+Create a CMakeLists.txt for this ship, then forge it with an out-of-source build.
+
+The old, bloated hand-written Makefile forges the ship, but every part has its own
+hand-written rule -- it does not scale (add a part and you hand-edit that Makefile).
+Instead of maintaining that, write a CMakeLists.txt that declares the project and a
+single executable target that links every ship part, then build it out-of-source.
+
+Steps:
+
+  1. Write a CMakeLists.txt (see Deliverables below).
+  2. Build out-of-source, exactly as the Workshop taught:
+
+         cmake -S . -B build
+         cmake --build build
+
+  3. Run the result and confirm the whole ship is printed:
+
+         ./build/Propeller
+
+The executable must live in build/ (out-of-source), and the source directory must
+stay clean -- nothing compiled may be written into the root.
+
+Deliverables:
+  - A CMakeLists.txt with a project(), a C++17 standard, and an add_executable(Propeller
+    ...) that lists every ship part: Propeller.cxx plus CombustionChamber.cxx,
+    FuelTank.cxx, Burner.cxx, NoseCone.cxx, Fins.cxx, Booster.cxx, LandingLegs.cxx,
+    Cockpit.cxx.
+  - A working out-of-source build at build/Propeller that prints all eight parts.
