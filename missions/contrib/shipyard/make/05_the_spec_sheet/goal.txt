@@ -31,9 +31,10 @@ Do this:
 
     The pattern rule is a template: make fills in the part name for every object.
 
-  - Derive the object list from the sources. Instead of typing every .o, let make
-    find the sources and turn them into objects automatically, so any part dropped
-    on the floor is built and linked with no edit.
+  - Derive the object list from the sources with make's built-ins: `$(wildcard
+    *.cxx)` lists every source, `$(patsubst %.cxx,%.o,...)` renames each source to
+    its object, and `$(filter-out $(ENTRY),...)` drops the entry program from the
+    list. Put these in a variable so the list is derived, not hand-typed.
 
 The result: add a part to the bench and the fabricator builds and links it without
 touching the sheet. Change the compiler or the flags and the whole ship rebuilds
