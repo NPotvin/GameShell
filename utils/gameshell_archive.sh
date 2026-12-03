@@ -204,46 +204,19 @@ else
   echo "copying missions"
 fi
 
-for FILE in $ALL_INDEX_FILES
-do
-  FILE="$TMP_DIR/$NAME/missions/$FILE"
-  cat "$FILE" | while read MISSION_DIR
-  do
-    DUMMY=
-    case $MISSION_DIR in
-      "" | "#"* )
-        continue
-        ;;
-      "!"*)
-        MISSION_DIR=$(echo "$MISSION_DIR" | cut -c2-)
-        # NB_DUMMY=$((NB_DUMMY + 1))
-        DUMMY=1
-        ;;
-    esac
-    # NB_MISSIONS=$((NB_MISSIONS + 1))
-    if [ -z "$VERBOSE" ]
-    then
-      if [ -z "$DUMMY" ]
-      then
-        printf "."
-      else
-        printf "!"
-      fi
-    else
-      if [ -z "$DUMMY" ]
-      then
-        echo "  - $MISSION_DIR"
-      else
-        echo "  ! $MISSION_DIR (dummy)"
-      fi
-    fi
-    mkdir -p "$TMP_DIR/$NAME/missions/$MISSION_DIR"
-    ARCHIVE_MISSION_DIR=$TMP_DIR/$NAME/missions/$MISSION_DIR
-    # NOTE: macOS' cp doesn't have '--archive', and '-a' is not POSIX.
-    # use POSIX options to make sure it is portable
-    cp -RPp "$GSH_MISSIONS/$MISSION_DIR"/* "$ARCHIVE_MISSION_DIR"
-  done
-done
+# Copy the WHOLE missions tree, not just the missions listed in the index.
+#
+# Many worlds ship SUPPORT directories that live OUTSIDE any single mission
+# dir -- e.g. the common "sources" bench a mission's init.sh reaches via
+# ../../sources, or a "final" directory. The index only lists missions, so
+# copying only the listed mission dirs would silently DROP those shared
+# resources. At runtime init.sh would then resolve ../../sources to an empty
+# path and cp would try to copy "/standalone/..." (file not found). Copying
+# the whole tree keeps the shared resources intact; the per-mission
+# scaffolding (Makefile, test.sh, auto.sh, ...) is still stripped below.
+# NOTE: macOS' cp doesn't have '--archive', and '-a' is not POSIX.
+# use POSIX options to make sure it is portable
+cp -RPp "$GSH_MISSIONS/." "$TMP_DIR/$NAME/missions/"
 
 # reset IFS
 unset IFS
