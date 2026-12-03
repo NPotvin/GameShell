@@ -29,7 +29,8 @@ necessary — which is the whole point of the arc.
 **Grading contract:** each mission ships the standard GameShell set (see the
 world `README.md`): `goal.txt` (required goal text), `init.sh` (the mission's
 dynamic C++ component sources — for mission 01, the `CombustionChamber` source
-and its pre-edited `# TODO` `Makefile` scaffold, regenerated each restart),
+and a `Makefile` scaffold that gives the compile recipe as a hint (the rule is
+left for the student), regenerated each restart),
 `static.sh` (static structure + any fixed boilerplate), `check.sh` (the grade),
 `clean.sh`, and — for development — `auto.sh` and `test.sh` (the
 self-verifying grader).

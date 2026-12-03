@@ -37,9 +37,10 @@ compile each component and link them.
   rocket.
 
 ## Validation (check.sh / test.sh)
-- **Test 1:** the bench is seeded with only the combustion chamber compile rule
-  and the propeller's code -- no `all:` rule. `make all` builds nothing → a
-  required component is missing → grader fails.
+- **Test 1:** the bench is seeded with the chamber worked-example rule, the
+  remaining compile/link commands only as comment hints (no finished rule to
+  uncomment), and the propeller's code -- there is no `all:` rule. `make all`
+  builds nothing → a required component is missing → grader fails.
 - **Test 2:** the worked Makefile compiles the fuel tank and the burner, links
   the propeller from the three objects, and wires everything into one `all:`
   target → `make all` produces the propeller, which forges the base rocket →
@@ -53,7 +54,9 @@ compile each component and link them.
 - **`init.sh`**: seeds every component on the bench -- the combustion chamber
   (Mission 01's result), the fuel tank and burner (headers + sources, art only),
   and the propeller's assembly code (`Propeller.cxx`, holding the single `main()`)
-  -- plus a `Makefile` with the chamber compile rule and TODO notes. The
+  -- plus a `Makefile` with the chamber rule as a worked example and the
+  remaining compile/link commands given as raw hand-typed hints (no finished
+  rules to uncomment). The
   components are deliberately **provided**, not student work; the student's only
   deliverable is the `Makefile`.
 - **`check.sh`**: run `make all`, assert the propeller is produced, and assert

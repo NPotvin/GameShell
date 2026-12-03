@@ -53,9 +53,20 @@ _mission_init() {
   _shipyard_sfile standalone/main.cxx "$program"
 
   # ---- the fabricator's instruction sheet (the student writes the rule) ----
-  # Seeded with only a TODO comment: with no rule in place, "make" builds
-  # nothing, so the artifact is absent until the student writes the rule.
-  printf '# TODO: write the fabricator commands here\n' > "$makefile"
+  # The student writes the single rule. We hand them only the one command they
+  # cannot remember by heart -- the build syntax -- and leave the rule structure
+  # (and the prerequisites) to them; goal.txt explains the rest.
+  {
+    printf '# The fabricator (make) reads this sheet as rules; goal.txt says what a rule is.\n'
+    printf '#\n'
+    printf '# The one command you need -- the command that turns the bench parts into\n'
+    printf '# the CombustionChamber artifact. Type it by hand to see it work:\n'
+    printf '#\n'
+    printf '#     g++ -std=c++17 -o CombustionChamber main.cxx CombustionChamber.cxx\n'
+    printf '#\n'
+    printf '# Make it a rule: a line naming CombustionChamber as the target, then that\n'
+    printf '# command as the recipe (indented with a real TAB). "make" builds the first rule.\n'
+  } > "$makefile"
 
   return 0
 }

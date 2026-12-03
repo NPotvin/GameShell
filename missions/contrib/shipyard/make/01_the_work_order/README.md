@@ -26,8 +26,9 @@ and by the end of the world they'll have assembled a full, launchable vessel.
   source into the required output artifact.
 
 ## Validation (check.sh / test.sh)
-- **Test 1:** `Makefile` containing only the seeded `# TODO` comment (no recipe)
-  → grader fails.
+- **Test 1:** the seeded `Makefile` holds only clue comments — the compile
+  recipe given as a hint, no rule written — so `make` builds nothing and the
+  grader fails.
 - **Test 2:** a correct single-rule `Makefile` → `make` produces the artifact →
   grader passes.
 - `test.sh` must assert both directions.
@@ -38,7 +39,8 @@ and by the end of the world they'll have assembled a full, launchable vessel.
   `CombustionChamber.cxx` (the `CombustionChamber::str()` implementation, which
   returns the chamber as ASCII art) plus a small `main.cxx` that prints it — and
   the pre-seeded `Makefile` scaffold
-  (mission-01 only) containing only `# TODO: write the fabricator commands here`.
+  (mission-01 only), which gives the compile recipe as a comment hint and
+  leaves the rule structure for the student.
   Both are regenerated each restart, so the student always starts clean and never
   inherits a stale file (see the world README's init.sh `rm`-safety rule before
   regenerating any file). The source is pre-seeded; the student writes the
@@ -47,8 +49,8 @@ and by the end of the world they'll have assembled a full, launchable vessel.
   it, so this is genuinely their first one.
 - **`check.sh`**: run `make` (or `make <target>`), assert the artifact exists (and,
   ideally, runs / has expected output).
-- **`test.sh`**: run `check.sh` twice — once against the seeded TODO-only Makefile
-  (must fail), once against a reference solution (must pass).
+- **`test.sh`**: run `check.sh` twice — once against the seeded hint Makefile
+  (no rule; must fail), once against a reference solution (must pass).
 - **`clean.sh`**: restore the pristine seed.
 
 ## Open questions for Nick

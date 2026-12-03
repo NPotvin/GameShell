@@ -74,54 +74,39 @@ _mission_init() {
   _shipyard_sfile standalone/Propeller.cxx "$propeller"
 
   # ---- the fabricator's instruction sheet ----
-  # Seeded with the combustion chamber compile rule (the previous mission's work)
-  # and TODO notes for the tank, the burner, and the propeller's assembly. The
-  # components themselves are already on the bench; the student's only job is to
-  # write the rules that compile the fuel tank and the burner and link the
-  # propeller, and to wire them into one `all:` target. With no `all:` rule,
-  # "make all" builds nothing until the student wires up the inter-target
-  # dependencies.
+  # The components are all on the bench; the student's only job is the Makefile.
+  # We do NOT hand them finished rules to uncomment -- that would reduce this
+  # order to a find-`#`-and-delete exercise. Instead the chamber is left as a
+  # worked example, and the rest are given as the raw commands a human would type
+  # by hand: the student has to turn them into rules and chain them with make.
   {
     printf '# Base rocket work order -- Mission 02.\n'
     printf '#\n'
-    printf '# The combustion chamber above is your work from the previous order. The\n'
-    printf '# fuel tank and the burner are also on the bench now -- their sources (.h /\n'
-    printf '# .cxx) are provided. Each component is compiled to an object file, and the\n'
-    printf '# propeller below (Propeller.cxx) is provided too: it links the three\n'
-    printf '# components together and forges the base rocket.\n'
+    printf '# The bench now has four parts: the combustion chamber (your Mission 01\n'
+    printf '# work), a fuel tank, a burner, and the propeller -- the base rocket, whose\n'
+    printf '# main() (Propeller.cxx) is already written.\n'
     printf '#\n'
-    printf '# Your job is to author the instruction sheet (the Makefile): write a rule\n'
-    printf '# for each component (compile it to an object file) and wire them together\n'
-    printf '# so a single `make all` links the propeller from the three of them.\n'
+    printf '# Goal.txt says what to build and how make chains rules together. Below are\n'
+    printf '# the commands a human would type by hand for the parts you still have to\n'
+    printf '# wire up:\n'
     printf '#\n'
-    printf '# A rule is:  target: prerequisites\n'
-    printf '# followed by a recipe line indented with a real TAB.\n'
-    printf '\n'
-    printf '# ---- already forged (Mission 01) ----\n'
+    printf '#     g++ -std=c++17 -c FuelTank.cxx\n'
+    printf '#     g++ -std=c++17 -c Burner.cxx\n'
+    printf '#     g++ -std=c++17 -o Propeller Propeller.cxx CombustionChamber.o FuelTank.o Burner.o\n'
+    printf '#\n'
+    printf '# Turn each into a rule and let make build the objects a rule needs first, so\n'
+    printf '# a single `make all` forges the whole base rocket.\n'
+    printf '#\n'
+    printf '# ---- worked example: your Mission 01 rule, now decoupled from the entry ----\n'
+    printf '# In Mission 01 the chamber and the entry (main.cxx) were built in one command:\n'
+    printf '#     g++ -std=c++17 -o CombustionChamber main.cxx CombustionChamber.cxx\n'
+    printf '# Here the part compiles on its own, into an object, with nothing attached:\n'
     printf 'CombustionChamber.o: CombustionChamber.cxx CombustionChamber.h\n'
     printf '\tg++ -std=c++17 -c CombustionChamber.cxx\n'
-    printf '\n'
-    printf '# ---- [1] the fuel tank ----\n'
-    printf '# FuelTank.h and FuelTank.cxx are on the bench. Compile it to an object\n'
-    printf '# file (it depends on its own source and header):\n'
     printf '#\n'
-    printf '#   FuelTank.o: FuelTank.cxx FuelTank.h\n'
-    printf '#   \tg++ -std=c++17 -c FuelTank.cxx\n'
-    printf '\n'
-    printf '# ---- [2] the burner ----\n'
-    printf '# Burner.h and Burner.cxx are on the bench. Compile it to an object file:\n'
-    printf '#\n'
-    printf '#   Burner.o: Burner.cxx Burner.h\n'
-    printf '#   \tg++ -std=c++17 -c Burner.cxx\n'
-    printf '\n'
-    printf '# ---- [3] assemble the propeller ----\n'
-    printf '# The propeller links the three components, so it must be built AFTER them.\n'
-    printf '# Depend on the three object files (inter-target dependency) and add an\n'
-    printf '# `all:` target that links the base rocket:\n'
-    printf '#\n'
-    printf '#   Propeller: Propeller.cxx CombustionChamber.o FuelTank.o Burner.o\n'
-    printf '#   \tg++ -std=c++17 -o Propeller Propeller.cxx CombustionChamber.o FuelTank.o Burner.o\n'
-    printf '#   all: Propeller\n'
+    printf '# Your turn: a rule for the fuel tank and one for the burner (each builds a\n'
+    printf '# .o from its .cxx and .h), a rule for the propeller whose prerequisites are\n'
+    printf '# the three .o files, and an `all:` target that builds the propeller.\n'
   } > "$makefile"
 
   return 0

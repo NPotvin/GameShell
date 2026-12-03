@@ -104,8 +104,9 @@ convention is to put the logic in a `_mission_*()` function with *parentheses*
   never on a bare or unexpanded variable (guard it or print it first). This is
   the lesson from this morning's catastrophe, where an `rm -f` on an empty or
   unexpected variable deleted the wrong path. Mission 01 also seeds its starting
-  scaffold here — the `Makefile` containing only the
-  `# TODO: write the fabricator commands here` comment — because that scaffold is
+  scaffold here — the `Makefile` scaffold, which for mission 01 gives the
+  compile recipe as a comment hint and leaves the rule to the student —
+  because that scaffold is
   specific to the first mission and is regenerated whenever mission 01 (re-)starts.
 - **`static.sh`** — seeds the **static** parts: creates the mission's directory
   in `$GSH_HOME` (the "place" the mission takes place in) and any fixed
