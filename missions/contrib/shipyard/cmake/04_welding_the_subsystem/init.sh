@@ -70,10 +70,10 @@ _mission_init() {
   _shipyard_sfile shippart/ShipPart.h "$base/ShipPart.h"
 
   # ---- the entry program: the single main() that assembles the whole ship ----
-  # It instantiates every part (all ten) and prints the vessel, by the parts'
-  # sub-directory paths, because the parts are filed into subsystems now. Complete
-  # -- the student does not write it.
-  _shipyard_sfile shippart/Propeller.cxx "$base/Propeller.cxx"
+  # It instantiates every part (all ten) and prints the vessel, by each part's
+  # bare header name (located by the build's include path), because the parts are
+  # filed into subsystems now. Complete -- the student does not write it.
+  _shipyard_sfile shippart/Ship.cxx "$base/Ship.cxx"
 
   # ---- propulsion/combustion: the chamber, the burner, and the ignitor config ----
   _shipyard_sfile shippart/CombustionChamber.h "$base/propulsion/combustion/CombustionChamber.h"
@@ -183,7 +183,7 @@ set(SHIP_SOURCES "${SHIP_SOURCES}" PARENT_SCOPE)
 EOF
 
   # ---- the root blueprint: the ship is decomposed, and the line forges SpecSheet
-  # from Propeller.cxx plus the SHIP_SOURCES the subsystems gathered.
+  # from Ship.cxx plus the SHIP_SOURCES the subsystems gathered.
   #
   # propulsion still contributes its sources here -- it is NOT yet a library, and
   # the main project does NOT link it. That is mission 04's task: turn propulsion
@@ -194,7 +194,7 @@ EOF
 # The ship is decomposed into four sub-projects (propulsion nests three more).
 # Each contributes its parts to a shared list (SHIP_SOURCES) via set(... PARENT
 # SCOPE); add_subdirectory() walks the tree so every part is collected once, and
-# the root forges SpecSheet from Propeller.cxx plus that shared list.
+# the root forges SpecSheet from Ship.cxx plus that shared list.
 #
 # propulsion still contributes its sources to the root build. Mission 04's task:
 # turn propulsion into a static library and weld it into the ship:
@@ -214,10 +214,21 @@ project(SpecSheet LANGUAGES CXX)
 # Output standard (from mission 02): lay the finished ship down in build/bin/.
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
-# The shared mounting interface (ShipPart.h) lives at the source root and every
-# part -- wherever it is filed -- includes it. Put the source root on the include
-# path so a part deep in propulsion/ can still see it.
-include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+# The entry program (Ship.cxx) finds every part by its bare header name, so the
+# build must locate each part wherever it has been filed. The source root is on
+# the include path (for the shared ShipPart.h), and every subsystem directory is
+# too -- including propulsion's three sub-subsystems, whose parts live in
+# propulsion/combustion, propulsion/propellant and propulsion/thrust (not
+# propulsion itself):
+include_directories(
+  ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/propulsion/combustion
+  ${CMAKE_CURRENT_SOURCE_DIR}/propulsion/propellant
+  ${CMAKE_CURRENT_SOURCE_DIR}/propulsion/thrust
+  ${CMAKE_CURRENT_SOURCE_DIR}/airframe
+  ${CMAKE_CURRENT_SOURCE_DIR}/landing
+  ${CMAKE_CURRENT_SOURCE_DIR}/crew
+)
 
 # Decompose the ship: each subsystem collects its parts into SHIP_SOURCES.
 add_subdirectory(propulsion)
@@ -226,7 +237,7 @@ add_subdirectory(landing)
 add_subdirectory(crew)
 
 # Forge the ship from the entry program plus every part the subsystems gathered.
-add_executable(SpecSheet Propeller.cxx ${SHIP_SOURCES})
+add_executable(SpecSheet Ship.cxx ${SHIP_SOURCES})
 EOF
 
   return 0

@@ -104,24 +104,32 @@ set(SHIP_SOURCES "${SHIP_SOURCES}" PARENT_SCOPE)
 EOF
 
   # 7. Rewrite the root blueprint: pull every subsystem in and forge SpecSheet from
-  #    Propeller.cxx plus the shared list the subsystems gathered.
+  #    Ship.cxx plus the shared list the subsystems gathered.
   cat > "$home/CMakeLists.txt" <<'EOF'
 # CMakeLists.txt -- the ship's blueprint.
 #
 # The ship is decomposed into four sub-projects. Each one contributes its parts to
 # a shared list (SHIP_SOURCES) via set(... PARENT_SCOPE); add_subdirectory() walks
 # the tree so every part is collected once, and the root forges SpecSheet from
-# Propeller.cxx plus that shared list.
+# Ship.cxx plus that shared list.
 cmake_minimum_required(VERSION 3.16)
 project(SpecSheet LANGUAGES CXX)
 
 # Output standard (from mission 02): lay the finished ship down in build/bin/.
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
-# The shared mounting interface (ShipPart.h) lives at the source root and every
-# part -- wherever it is filed -- includes it. Put the source root on the include
-# path so a part deep in propulsion/ can still see it.
-include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+# The entry program finds every part by its bare header name, so the build must
+# locate each part wherever it is filed: the source root (for the shared ShipPart.h)
+# plus every subsystem directory -- including propulsion's three sub-subsystems.
+include_directories(
+  ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/propulsion/combustion
+  ${CMAKE_CURRENT_SOURCE_DIR}/propulsion/propellant
+  ${CMAKE_CURRENT_SOURCE_DIR}/propulsion/thrust
+  ${CMAKE_CURRENT_SOURCE_DIR}/airframe
+  ${CMAKE_CURRENT_SOURCE_DIR}/landing
+  ${CMAKE_CURRENT_SOURCE_DIR}/crew
+)
 
 # Decompose the ship: each subsystem collects its parts into SHIP_SOURCES.
 add_subdirectory(propulsion)
@@ -130,7 +138,7 @@ add_subdirectory(landing)
 add_subdirectory(crew)
 
 # Forge the ship from the entry program plus every part the subsystems gathered.
-add_executable(SpecSheet Propeller.cxx ${SHIP_SOURCES})
+add_executable(SpecSheet Ship.cxx ${SHIP_SOURCES})
 EOF
 
   # --- Grade the worked solution (the same grade the student runs) ---

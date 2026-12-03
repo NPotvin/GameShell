@@ -124,7 +124,7 @@ _mission_check() {
   then
     die "cmake could not configure the project. The errors above are why."
     die "Your CMakeLists.txt must be valid: project(), every subsystem pulled in with"
-    die "add_subdirectory(...), and add_executable(SpecSheet Propeller.cxx \${SHIP_SOURCES})."
+    die "add_subdirectory(...), and add_executable(SpecSheet Ship.cxx \${SHIP_SOURCES})."
     printf '%s\n' "$cfg_out" | tail -n 15 >&2
     return 1
   fi

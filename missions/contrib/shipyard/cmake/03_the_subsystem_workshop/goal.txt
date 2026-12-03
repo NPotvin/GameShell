@@ -1,9 +1,8 @@
 The Subsystem Workshop
 ======================
 
-The ship just got bigger. What started as one `Propeller.cxx` and a handful of
-components has turned into a real ship — and one flat `CMakeLists.txt` is no longer
-enough. Every part on one bench is fine until the yard needs to know *which system*
+The ship just got bigger. It began as a base rocket and has turned into a
+ten-part vessel — and one flat `CMakeLists.txt` is no longer enough. Every part on one bench is fine until the yard needs to know *which system*
 a part belongs to.
 
 This is the workshop: you break the ship into **subdirectory sub-projects**. Each
@@ -13,7 +12,7 @@ of the build, pulled into the top build with `add_subdirectory()`.
 Already on the bench
 ====================
 
-- `Propeller.cxx` and `ShipPart.h` at the top: the ship's assembly driver, and the
+- `Ship.cxx` and `ShipPart.h` at the top: the ship's assembly driver, and the
   shared mounting interface every part implements. These are **fixed** -- you do
   not edit them.
 - The bought subsystems **`landing/`** and **`crew/`**, each already packaged with
@@ -28,7 +27,7 @@ Your job
 ========
 
 Decompose the ship so each system contributes its own parts to a shared list called
-`SHIP_SOURCES`, and forge `build/bin/SpecSheet` from `Propeller.cxx` plus that list.
+`SHIP_SOURCES`, and forge `build/bin/SpecSheet` from `Ship.cxx` plus that list.
 In order:
 
 1. **Finish the two bought subsystems.** Complete each vendor skeleton so
@@ -50,8 +49,12 @@ replaces the parent's value, it does not append -- so gather the parts locally a
 propagate the whole list once. `propulsion/` lists no parts itself; its nested
 sub-subsystems propagate into it and it re-propagates to the root.
 
-The shared interface `ShipPart.h` lives at the source root, so put the source root
-on the include path and every part -- wherever it is filed -- can still see it.
+The entry program (`Ship.cxx`) finds every part by its bare header name, so the
+build must locate each part wherever it has been filed. Put the source root on the
+include path (for the shared `ShipPart.h`), then add every subsystem directory so
+the entry program can reach the parts -- including `propulsion/combustion`,
+`propulsion/propellant` and `propulsion/thrust`, which hold propulsion's parts
+(`propulsion/` itself holds none).
 
 When you are done, the fabrication line forges `build/bin/SpecSheet` with all ten
 parts across the four sub-projects, and it runs.

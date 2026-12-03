@@ -48,8 +48,8 @@ collects every part — the student never lists a part twice.
 
 ```
 $GSH_HOME/
-├── CMakeLists.txt              # top: project(SpecSheet); add_subdirectory(×4); add_executable(SpecSheet Propeller.cxx ${SHIP_SOURCES})
-├── Propeller.cxx               # main() — the ship's assembly driver (kept; not renamed)
+├── CMakeLists.txt              # top: project(SpecSheet); add_subdirectory(×4); add_executable(SpecSheet Ship.cxx ${SHIP_SOURCES})
+├── Ship.cxx                    # main() — the ship's assembly driver
 ├── ShipPart.h                  # shared interface — every part implements str()
 ├── propulsion/                 # student creates (template: landing/ + crew/)
 │   ├── CMakeLists.txt          #     add_subdirectory(combustion); add_subdirectory(propellant); add_subdirectory(thrust)
@@ -104,9 +104,16 @@ fuel storage + injection (`InjectorConfig`), `thrust/` is the booster.
 - **Nesting re-propagates.** `propulsion/` lists no parts itself; its three
   sub-subsystems each propagate into `propulsion/`, and `propulsion/` re-propagates
   its gathered list into the root. The root never names a sub-subsystem directly.
-- **`Propeller.cxx` is not edited.** It `#include`s the parts by their *relative*
-  paths (`propulsion/combustion/CombustionChamber.h`, …) because the parts are filed
-  into subdirectories. Keep those includes when you decompose.
+- **`Ship.cxx` is not edited, and it includes every part by its *bare* header name**
+  (`CombustionChamber.h`, `NoseCone.h`, …) -- never a path. Because the parts are
+  filed into subdirectories, the build must locate each one by putting its directory
+  on the include path (the source root for `ShipPart.h`, plus every subsystem
+  directory, including propulsion's `combustion/`, `propellant/` and `thrust/`). This
+  bare-name style is deliberate: a *relative-path* include resolves against the source
+  file's own directory and would let the entry program find its headers even after a
+  subsystem's `target_include_directories(PUBLIC …)` is removed -- which is exactly
+  what mission 05's grade checks for. Keep the bare includes; locating the parts is
+  the build's job.
 
 Namespacing (`propulsion::propulsion`, …) is **not** a mission 03 skill — there are
 no targets yet. It belongs to mission 05, where every subsystem becomes a namespaced
@@ -149,10 +156,12 @@ inspects what the tree produces.
 ## Implementation plan
 - `static.sh`: creates the world directory only.
 - `init.sh`: regenerate the bench. Seed:
-  - the top `CMakeLists.txt` with `project(SpecSheet …)` and an
-    `add_executable(SpecSheet Propeller.cxx …)` line that is **missing** the
-    `add_subdirectory()` wiring and the contributed parts (student adds them);
-  - `Propeller.cxx` and `ShipPart.h` at the top;
+  - the top `CMakeLists.txt` with `project(SpecSheet …)`, an
+    `include_directories(${CMAKE_CURRENT_SOURCE_DIR})` line for the shared
+    `ShipPart.h`, and an `add_executable(SpecSheet Ship.cxx …)` line that is
+    **missing** the `add_subdirectory()` wiring and the contributed parts (student
+    adds them);
+  - `Ship.cxx` and `ShipPart.h` at the top;
   - the `build/bin/` output standard from mission 02 carried in as project
     boilerplate (so `SpecSheet` lands in `build/bin/`); the student's
     decomposition task does not touch it;
@@ -191,11 +200,12 @@ inspects what the tree produces.
   (nested). This is what gives the tree depth instead of a single flat layer.
 - **New parts.** `parachute` joins `landing`, `medbay` joins `crew` — the two
   purchased additions. Ten parts total.
-- **Naming.** `Propeller.cxx` is the ship's assembly driver (a real propeller part
-  built from other parts); it is **not** renamed. The produced *artifact* is
-  `SpecSheet` everywhere — make/05, make/06 and the Fabrication Rig were renamed to
-  match, and all three were re-graded through the real GameShell engine (seed fails,
-  solution passes). The banner already reads `H.M.S. SPEC SHEET`.
+- **Naming.** `Ship.cxx` is the ship's assembly driver for this region (the ten-part
+  vessel); `Propeller.cxx` reverts to the eight-part *base-rocket* driver used in
+  missions 01 and 02. The produced *artifact* is `SpecSheet` everywhere —
+  make/05, make/06 and the Fabrication Rig were renamed to match, and all three were
+  re-graded through the real GameShell engine (seed fails, solution passes). The
+  banner already reads `H.M.S. SPEC SHEET`.
 
 ## Lesson already baked in
 The stale-World-seed bug (see the world README's "Known lessons") taught this arc to

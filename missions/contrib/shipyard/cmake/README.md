@@ -7,13 +7,14 @@ Workshop and the Rig forged, described here with real CMake build systems.
 **Reuse principle.** The Fabrication Bay does not reforge the ship. It reuses the
 Workshop/Rig ship **verbatim** as its starting point — the same components
 (`ShipPart.h`, the eight parts, `IgnitorConfig.h`, `InjectorConfig.h`,
-`Propeller.cxx`) and the single `main()` in `Propeller.cxx`. Missions 01, 02 and
-04 change only the *build description* over this reused ship, exactly as the Rig
-did over `make`. Missions 03–05 go further and **extend the ship itself**: 03
-decomposes it into subsystems and adds two new parts (a parachute for the landing
-subsystem, a medbay for the crew subsystem), 04 welds **propulsion** into a library,
-and 05 welds **every** subsystem into a namespaced library and standardises the
-interfaces between them. 06–07 package, test, and launch it.
+`Propeller.cxx`) and the single `main()` in `Propeller.cxx` — the base-rocket's
+assembly driver. Missions 01 and 02 change only the *build description* over this
+reused base-rocket ship, exactly as the Rig did over `make`. Missions 03–07 then
+assemble, weld, and launch it: 03 decomposes the ship into subsystems and adds two
+new parts — a parachute for the landing subsystem and a medbay for the crew
+subsystem — and promotes the assembly driver from `Propeller.cxx` to `Ship.cxx`; 04
+welds propulsion into a library; 05 welds every subsystem into a namespaced library
+and standardises the interfaces between them; and 06–07 package, test, and launch it.
 
 **Skill arc (in order):**
 

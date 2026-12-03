@@ -119,7 +119,7 @@ _mission_init() {
   # Each part is its own class with a str() returning its ASCII-art signature.
   # This program is the assembly: it links the compiled parts together and forges
   # the ship. It is complete -- the student does not write it.
-  _shipyard_sfile shippart/Propeller.cxx "$base/Propeller.cxx"
+  _shipyard_sfile shippart/Ship.cxx "$base/Ship.cxx"
 
   # ---- the bought subsystems' vendor skeletons ----
   # A bought subsystem ships with its own CMakeLists.txt that contributes its
@@ -169,12 +169,23 @@ EOF
 #      each part locally, then propagate the whole list once with PARENT_SCOPE.
 #   2. Pull every subsystem in with add_subdirectory(...). Propulsion nests three
 #      sub-subsystems (combustion/, propellant/, thrust/) and re-propagates too.
-#   3. Forge SpecSheet from Propeller.cxx plus ${SHIP_SOURCES}:
-#        add_executable(SpecSheet Propeller.cxx ${SHIP_SOURCES})
-#   4. The shared mounting interface (ShipPart.h) lives at the source root, so put
-#      the source root on the include path and every part -- wherever it is filed
-#      -- can still see it:
-#        include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+#   3. Forge SpecSheet from Ship.cxx plus ${SHIP_SOURCES}:
+#        add_executable(SpecSheet Ship.cxx ${SHIP_SOURCES})
+#   4. The entry program (Ship.cxx) finds every part by its bare header name, so the
+#      build must locate each part wherever it has been filed. The source root is
+#      already on the include path (for the shared ShipPart.h); add every subsystem
+#      directory so the entry program can reach the parts -- including propulsion's
+#      three sub-subsystems, whose parts live in propulsion/combustion,
+#      propulsion/propellant and propulsion/thrust (not propulsion itself):
+#        include_directories(
+#          ${CMAKE_CURRENT_SOURCE_DIR}
+#          ${CMAKE_CURRENT_SOURCE_DIR}/airframe
+#          ${CMAKE_CURRENT_SOURCE_DIR}/landing
+#          ${CMAKE_CURRENT_SOURCE_DIR}/crew
+#          ${CMAKE_CURRENT_SOURCE_DIR}/propulsion/combustion
+#          ${CMAKE_CURRENT_SOURCE_DIR}/propulsion/propellant
+#          ${CMAKE_CURRENT_SOURCE_DIR}/propulsion/thrust
+#        )
 #
 # The parts still loose on the bench (CombustionChamber, Burner, FuelTank,
 # Booster, NoseCone, Fins) are yours to file into the subsystems you create. The
@@ -185,7 +196,12 @@ project(SpecSheet LANGUAGES CXX)
 # Output standard (from mission 02): lay the finished ship down in build/bin/.
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
-add_executable(SpecSheet Propeller.cxx)
+# The shared mounting interface (ShipPart.h) lives at the source root. The entry
+# program below finds every part by its bare header name, so the subsystem
+# directories must also be on the include path -- add them, per the TODO above.
+include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+
+add_executable(SpecSheet Ship.cxx)
 EOF
 
   return 0

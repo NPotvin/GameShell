@@ -82,7 +82,7 @@ _mission_init() {
   # part is only visible to the ship when the library it lives in propagates its
   # directory (and the shared ShipPart.h at the root) through the link. This is
   # what the student has to wire up. Complete -- the student does not write it.
-  _shipyard_sfile shippart/Propeller.cxx "$base/Propeller.cxx"
+  _shipyard_sfile shippart/Ship.cxx "$base/Ship.cxx"
 
   # ---- propulsion/combustion: the chamber, the burner, and the ignitor config ----
   _shipyard_sfile shippart/CombustionChamber.h "$base/propulsion/combustion/CombustionChamber.h"
@@ -233,7 +233,7 @@ add_subdirectory(crew)
 
 # Forge the ship from the entry program. Every part now lives inside a subsystem
 # library, linked below by qualified name.
-add_executable(SpecSheet Propeller.cxx)
+add_executable(SpecSheet Ship.cxx)
 target_link_libraries(SpecSheet
   propulsion::propulsion
   airframe::airframe
