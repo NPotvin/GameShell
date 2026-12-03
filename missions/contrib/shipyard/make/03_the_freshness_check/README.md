@@ -26,13 +26,13 @@ is subtler: because one component's rule declares no inputs, `make` cannot tell 
 that component changes, so a fix to it is quietly ignored and the rocket is shipped
 with a stale part. Time to make the shop *check freshness* before it works.
 
-To prove it, a new burner design arrives on the bench: an updated `Burner.cxx` whose
-flame now prints bigger. The student swaps the old burner for the new one —
-**source only**, the `Burner.h` header is left untouched — and runs `make all`. With
-correct prerequisites, `make` rebuilds exactly **two** things — the changed burner's
-object file and the propeller that links it — and leaves the combustion chamber and
-fuel tank alone. Then the propeller re-renders with the new flame, so the student
-*sees* that the rebuild did something real.
+To prove it, an updated combustion chamber arrives on the bench: a new
+`CombustionChamber.cxx` whose housing now prints bigger. The student swaps the old
+chamber for the new one — **source only**, the `CombustionChamber.h` header is left
+untouched — and runs `make all`. With correct prerequisites, `make` rebuilds exactly
+**two** things — the changed chamber's object file and the propeller that links it —
+and leaves the fuel tank and burner alone. Then the propeller re-renders with the new
+chamber, so the student *sees* that the rebuild did something real.
 
 ## Learning outcomes
 
@@ -55,15 +55,16 @@ fuel tank alone. Then the propeller re-renders with the new flame, so the studen
   after any source edit. Add the correct prerequisites
   (`CombustionChamber.o: CombustionChamber.cxx CombustionChamber.h`) so `make` can
   be lazy again.
-- **The swap experiment.** With the Makefile fixed, swap in the updated burner:
-  copy the new source over the old (`cp Burner_new.cxx Burner.cxx` — **not** `mv`,
-  which preserves the old timestamp and would fool the freshness check), then run
-  `make all`. The student should observe exactly **two** targets rebuilding
-  (`Burner.o` and `Propeller`) and the other two object files untouched. Running
-  `make all` a second time must report `nothing to be done`.
-- **The visible payoff.** The new burner prints a bigger flame, so after `make all`
-  `./Propeller` renders the updated flame. If make rebuilt the right things, the
-  picture changed; if it missed the rebuild (the broken rule) it did not.
+- **The swap experiment.** With the Makefile fixed, swap in the updated combustion
+  chamber: copy the new source over the old
+  (`cp CombustionChamber_new.cxx CombustionChamber.cxx` — **not** `mv`, which
+  preserves the old timestamp and would fool the freshness check), then run `make
+  all`. The student should observe exactly **two** targets rebuilding
+  (`CombustionChamber.o` and `Propeller`) and the other two object files untouched.
+  Running `make all` a second time must report `nothing to be done`.
+- **The visible payoff.** The new chamber prints a bigger housing, so after `make
+  all` `./Propeller` renders the updated chamber. If make rebuilt the right things,
+  the picture changed; if it missed the rebuild (the broken rule) it did not.
 
 ## Validation (check.sh / test.sh)
 
@@ -76,9 +77,9 @@ fuel tank alone. Then the propeller re-renders with the new flame, so the studen
   over-build.)
 - **Test 2 — laziness and precise incremental rebuild.** With nothing changed, a
   second `make all` does no work; the grader asserts no object or the propeller was
-  rebuilt. Then swapping in the updated burner rebuilds *only* `Burner.o` and
-  `Propeller` (the other two object files keep their timestamps), and `./Propeller`
-  actually prints the new flame. The grader passes.
+  rebuilt. Then swapping in the updated combustion chamber rebuilds *only*
+  `CombustionChamber.o` and `Propeller` (the other two object files keep their
+  timestamps), and `./Propeller` actually prints the new chamber. The grader passes.
 - **Test 3 — a missing artifact always rebuilds.** Deleting the propeller forces it
   to be rebuilt regardless of timestamps. The grader passes.
 - `test.sh` asserts both directions: it fails on the broken seed and passes once
@@ -94,9 +95,9 @@ fuel tank alone. Then the propeller re-renders with the new flame, so the studen
   Makefile instead of resetting to the broken seed.
 - **`init.sh`** regenerates the dynamic content on each (re-)start and rebuilds the
   baseline propeller so the bench always starts complete. It seeds the combustion
-  chamber, the fuel tank and the burner (headers + sources), the two updated bench
-  parts (`Burner_new.cxx`, `CombustionChamber_new.cxx`), the propeller's assembly
-  code (`Propeller.cxx`), and the seeded **broken** Makefile, then runs a baseline
+  chamber, the fuel tank and the burner (headers + sources), the updated bench part
+  (`CombustionChamber_new.cxx`) waiting on the bench, the propeller's assembly code
+  (`Propeller.cxx`), and the seeded **broken** Makefile, then runs a baseline
   `make all`. Keeps the `g++` and `GSH_HOME` guards from the earlier missions.
 - **`check.sh`** grades laziness deterministically. Because the student authors the
   Makefile, the grader cannot rely on a recipe marker, so it compares an artifact's

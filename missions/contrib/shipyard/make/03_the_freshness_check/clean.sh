@@ -17,7 +17,6 @@ _mission_clean() {
     "$GSH_HOME/FuelTank.cxx" \
     "$GSH_HOME/Burner.h" \
     "$GSH_HOME/Burner.cxx" \
-    "$GSH_HOME/Burner_new.cxx" \
     "$GSH_HOME/Propeller.cxx" \
     "$GSH_HOME/Makefile" \
     "$GSH_HOME/CombustionChamber.o" \

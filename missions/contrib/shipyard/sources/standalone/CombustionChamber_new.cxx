@@ -2,5 +2,10 @@
 
 std::string CombustionChamber::str() const
 {
-    return "    .-==========-.    ";
+    return R"CHAMBER(
+    _______
+   /       \
+  |  o   o  |
+   \_______/
+)CHAMBER";
 }

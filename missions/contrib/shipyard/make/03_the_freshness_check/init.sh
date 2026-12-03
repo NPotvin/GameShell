@@ -7,8 +7,8 @@
 #
 # The student's only deliverable is the Makefile. The combustion chamber, the
 # fuel tank and the burner components (headers + sources), the propeller's
-# assembly code, and the two *updated* bench parts (Burner_new.cxx,
-# CombustionChamber_new.cxx) are all provided. The seeded Makefile is the
+# assembly code, and the updated combustion chamber waiting on the bench
+# (CombustionChamber_new.cxx) are all provided. The seeded Makefile is the
 # Mission-02 propeller build with one break: the CombustionChamber.o rule lists
 # no prerequisites, so make does not track its source.
 
@@ -56,7 +56,6 @@ _mission_init() {
   local tank_cxx="$GSH_HOME/FuelTank.cxx"
   local burner_h="$GSH_HOME/Burner.h"
   local burner_cxx="$GSH_HOME/Burner.cxx"
-  local burner_new="$GSH_HOME/Burner_new.cxx"
   local propeller="$GSH_HOME/Propeller.cxx"
   local makefile="$GSH_HOME/Makefile"
 
@@ -64,7 +63,7 @@ _mission_init() {
   # verified, so re-seeding always leaves a clean bench (no stale files).
   rm -f -- "$chamber_h" "$chamber_cxx" "$chamber_new" \
            "$tank_h" "$tank_cxx" \
-           "$burner_h" "$burner_cxx" "$burner_new" \
+           "$burner_h" "$burner_cxx" \
            "$propeller" "$makefile"
 
   # ---- combustion chamber (header) ----
@@ -85,9 +84,6 @@ _mission_init() {
   _shipyard_sfile standalone/Burner.h "$burner_h"
 
   _shipyard_sfile standalone/Burner.cxx "$burner_cxx"
-
-  # ---- the updated burner waiting on the bench (bigger flame) ----
-  _shipyard_sfile standalone/Burner_new.cxx "$burner_new"
 
   # ---- the propeller: assembly code, already on the bench ----
   # The base rocket is the single program of this mission. It links the three

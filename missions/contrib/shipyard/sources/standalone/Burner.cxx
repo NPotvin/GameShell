@@ -2,5 +2,5 @@
 
 std::string Burner::str() const
 {
-    return "    (~ FLAME ~)   ";
+    return "\n    {(~)~(~)}\n     )( ~ )(\n       }!{\n";
 }

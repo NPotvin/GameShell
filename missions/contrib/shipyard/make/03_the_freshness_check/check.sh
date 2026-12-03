@@ -65,27 +65,32 @@ _mission_check() {
 
   # [Test 2b] Precise incremental rebuild. Swapping one component must rebuild
   # only that component and what depends on it; the other components keep their
-  # timestamps, and the propeller shows the change.
+  # timestamps, and the propeller shows the change. The part that arrives new on
+  # the bench is the combustion chamber -- that is the whole point of this mission.
   cb2=$(stat -c %Y "$home/CombustionChamber.o" 2>/dev/null); cb2=${cb2:-0}
   tk2=$(stat -c %Y "$home/FuelTank.o" 2>/dev/null); tk2=${tk2:-0}
   bn2=$(stat -c %Y "$home/Burner.o" 2>/dev/null); bn2=${bn2:-0}
   pr2=$(stat -c %Y "$home/Propeller" 2>/dev/null); pr2=${pr2:-0}
   out_before=$(cd "$home" && ./Propeller 2>/dev/null)
   sleep 1
-  cp "$home/Burner_new.cxx" "$home/Burner.cxx"
+  cp "$home/CombustionChamber_new.cxx" "$home/CombustionChamber.cxx"
   make -C "$home" all >/dev/null 2>&1
   out_after=$(cd "$home" && ./Propeller 2>/dev/null)
-  if [ "$(stat -c %Y "$home/Burner.o" 2>/dev/null)" -le "$bn2" ] \
-     || [ "$(stat -c %Y "$home/Propeller" 2>/dev/null)" -le "$pr2" ] \
-     || [ "$(stat -c %Y "$home/CombustionChamber.o" 2>/dev/null)" -ne "$cb2" ] \
-     || [ "$(stat -c %Y "$home/FuelTank.o" 2>/dev/null)" -ne "$tk2" ]
+  if [ "$(stat -c %Y "$home/CombustionChamber.o" 2>/dev/null)" -le "$cb2" ] \
+     || [ "$(stat -c %Y "$home/Propeller" 2>/dev/null)" -le "$pr2" ]
   then
-    echo "Swapping the burner rebuilt more than it should: only the burner object and the propeller should rebuild, while the combustion-chamber and fuel-tank objects keep their timestamps." >&2
+    echo "The combustion chamber did not rebuild after its source changed; add CombustionChamber.cxx and CombustionChamber.h as prerequisites of CombustionChamber.o." >&2
+    return 1
+  fi
+  if [ "$(stat -c %Y "$home/FuelTank.o" 2>/dev/null)" -ne "$tk2" ] \
+     || [ "$(stat -c %Y "$home/Burner.o" 2>/dev/null)" -ne "$bn2" ]
+  then
+    echo "Swapping the combustion chamber rebuilt more than it should: only the chamber object and the propeller should rebuild, while the fuel-tank and burner objects keep their timestamps." >&2
     return 1
   fi
   if [ "$out_before" = "$out_after" ]
   then
-    echo "Swapping the updated burner changed nothing in the propeller; the rebuild had no effect." >&2
+    echo "Swapping the updated combustion chamber changed nothing in the propeller; the rebuild had no effect." >&2
     return 1
   fi
 
