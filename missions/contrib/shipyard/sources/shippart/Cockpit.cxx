@@ -2,5 +2,10 @@
 
 std::string Cockpit::str() const
 {
-    return "      [ COCKPIT ]      ";
+    return R"SHIP(
+           _
+          / \
+         [ o ]
+          ---
+)SHIP";
 }

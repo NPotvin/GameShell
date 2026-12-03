@@ -2,5 +2,9 @@
 
 std::string Burner::str() const
 {
-    return "    ( ~ BURNER ~ )    ";
+    return R"SHIP(
+       {(~)~(~)}
+        )( ~ )(
+          }!{
+)SHIP";
 }

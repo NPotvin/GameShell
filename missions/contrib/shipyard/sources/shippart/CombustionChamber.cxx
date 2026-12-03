@@ -2,5 +2,9 @@
 
 std::string CombustionChamber::str() const
 {
-    return "   [ COMBUSTION CHAMBER ]   ";
+    return R"SHIP(
+          ___
+         /   \
+        /_____\
+)SHIP";
 }

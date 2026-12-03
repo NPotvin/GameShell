@@ -2,5 +2,11 @@
 
 std::string Fins::str() const
 {
-    return "   [  FINS  ]   ";
+    return R"SHIP(
+      ^         ^
+     / )       ( \
+    /  |       |  \
+   /   |       |   \
+  <____/       \____>
+)SHIP";
 }

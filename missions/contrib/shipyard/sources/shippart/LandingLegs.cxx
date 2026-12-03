@@ -2,5 +2,8 @@
 
 std::string LandingLegs::str() const
 {
-    return "    \\  LEGS  /    ";
+    return R"SHIP(
+           -
+         d   b
+)SHIP";
 }

@@ -2,5 +2,9 @@
 
 std::string Booster::str() const
 {
-    return "   [ BOOSTER ]   ";
+    return R"SHIP(
+          ___
+          \|/
+           T
+)SHIP";
 }

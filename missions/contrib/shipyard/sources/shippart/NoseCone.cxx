@@ -2,5 +2,10 @@
 
 std::string NoseCone::str() const
 {
-    return "        \\  NOSE CONE  /        ";
+    return R"SHIP(
+           ^
+          / \
+         /   \
+        /     \
+)SHIP";
 }

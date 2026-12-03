@@ -2,5 +2,13 @@
 
 std::string Parachute::str() const
 {
-    return "    ( PARACHUTE )    ";
+    return R"SHIP(
+                  _---_
+                 ( ( ) )
+                 |_____|
+                 \  |  /
+                  \ | /
+                   \|/
+                    O
+)SHIP";
 }

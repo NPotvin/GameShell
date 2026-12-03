@@ -2,5 +2,9 @@
 
 std::string FuelTank::str() const
 {
-    return "  [ FUEL-TANK ]  ";
+    return R"SHIP(
+          ___
+          |I|
+          \I/
+)SHIP";
 }
