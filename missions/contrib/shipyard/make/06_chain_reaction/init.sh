@@ -164,6 +164,31 @@ _mission_init() {
 # not know an object depends on the headers it includes. Edit ShipPart.h and make
 # says "nothing to be done" -- the ship keeps stale objects. Add automatic
 # dependency tracking (-MMD -MP and -include *.d) to close the gap.
+#
+# ---- HINTS: teach make to track the headers each object includes ----
+#
+# make only knows an object depends on the .cxx named in the rule. It does not
+# know the object also depends on the headers it #includes. Two steps fix that:
+#
+# 1) Tell the compiler to write a dependency ledger for every object it builds.
+#    Add -MMD -MP to the compile recipe:
+#
+#        %.o: %.cxx
+#        $(CXX) $(CXXFLAGS) -c $< -o $@ -MMD -MP
+#
+#    -MMD writes a .d file beside each object listing every header included.
+#    -MP adds rules for the headers so a deleted header does not break the build.
+#
+# 2) Tell make to READ those ledgers. Add this one line at the very bottom:
+#
+#        -include $(OBJS:.o=.d)
+#
+#    Now make knows the real dependencies: edit ShipPart.h and every part that
+#    includes it rebuilds; edit IgnitorConfig.h rebuilds only the combustion
+#    chamber; edit InjectorConfig.h rebuilds only the fuel tank.
+#
+# The leading '-' on -include tells make to ignore the ledgers on a cold build
+# (they do not exist yet) instead of erroring.
 
 # The compiler and the flags to build with. Change CXX to reconfigure the tool.
 CXX      := g++
